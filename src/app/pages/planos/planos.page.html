@@ -1,0 +1,40 @@
+<ion-content>
+  <div class="pl">
+
+    <div class="pl-topbar">
+      <button class="pl-back" (click)="goBack()">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </button>
+      <div class="pl-brand">
+        <img src="assets/imgs/dupolvo-logo.png" alt="DuPolvo" />
+        <span>DuPolvo</span>
+      </div>
+      <span class="pl-spacer"></span>
+    </div>
+
+    <h1 class="pl-title"><ion-icon name="ribbon-outline"></ion-icon> Nossos planos</h1>
+    <p class="pl-subtitle">Assine e imprima seus cartões quando quiser, sem pagar nada a mais por isso.</p>
+
+    <div class="pl-list">
+      <div class="pl-card" *ngFor="let plan of plans" [class.highlight]="plan.highlight" [style.--accent]="plan.color">
+        <span class="pl-badge" *ngIf="plan.highlight">Mais escolhido</span>
+
+        <h2 class="pl-name">{{ plan.name }}</h2>
+        <div class="pl-price">
+          <strong>{{ formatPrice(plan.price) }}</strong><span>/mês</span>
+        </div>
+
+        <ul class="pl-perks">
+          <li *ngFor="let perk of plan.perks">
+            <ion-icon name="checkmark-circle"></ion-icon> {{ perk }}
+          </li>
+        </ul>
+
+        <button class="pl-btn" (click)="subscribe(plan)">Assinar {{ plan.name }}</button>
+      </div>
+    </div>
+
+    <p class="pl-fine-print">*Planos ilustrativos — valores e benefícios ainda em definição.</p>
+
+  </div>
+</ion-content>

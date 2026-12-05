@@ -5,6 +5,7 @@ import { StorageService } from '../../services/storage.service';
 import { BetService } from '../../services/bet.service';
 import { GAME_CONFIGS, getBetPrice, formatBRL } from 'src/app/shared/game-config';
 import { downloadBlob } from 'src/app/shared/download';
+import { isPremiumUser, PDF_CARD_PRICE } from 'src/app/shared/pricing';
 
 interface MenuItem {
   key: string;
@@ -135,24 +136,71 @@ export class ContaPage implements OnInit {
     this.router.navigate(['/jogar'], { queryParams: { game: 'LOTOFACIL' } });
   }
 
+  // Usuario comum so imprime com plano; cambista/admin sempre pode.
+  get canPrintPdf(): boolean {
+    return this.user?.role !== 'USER' || isPremiumUser(this.user);
+  }
+
+  get cardPriceLabel(): string {
+    return formatBRL(PDF_CARD_PRICE);
+  }
+
+  get pendingBetsCount(): number {
+    return this.bets.filter(b => !b.marked).length;
+  }
+
+  get pendingBetsPriceLabel(): string {
+    return formatBRL(PDF_CARD_PRICE * this.pendingBetsCount);
+  }
+
+  goToPlans() {
+    this.router.navigate(['/planos']);
+  }
+
+  async payPerCard(cards: number) {
+    const alert = await this.alertCtrl.create({
+      header: 'Pagar por fora',
+      message: `${cards} ${cards === 1 ? 'cartão' : 'cartões'} × ${this.cardPriceLabel} = ${formatBRL(PDF_CARD_PRICE * cards)}. O pagamento avulso pelo app está em desenvolvimento — em breve você poderá pagar e baixar na hora.`,
+      buttons: [
+        { text: 'Conhecer planos', handler: () => this.goToPlans() },
+        { text: 'OK', role: 'cancel' }
+      ]
+    });
+    alert.present();
+  }
+
   downloadBetPdf(bet: any) {
+    if (!this.canPrintPdf) {
+      this.payPerCard(1);
+      return;
+    }
     this.betSvc.getBetPdf(bet.id).subscribe((blob: Blob) => {
       downloadBlob(blob, `cartao-${bet.id}.pdf`);
-    }, () => {
-      this.showToast('Erro ao gerar PDF do cartão.');
+    }, (err) => {
+      if (err.status === 402) {
+        this.payPerCard(1);
+      } else {
+        this.showToast('Erro ao gerar PDF do cartão.');
+      }
     });
   }
 
   get hasPendingBets(): boolean {
-    return this.bets.some(b => !b.marked);
+    return this.pendingBetsCount > 0;
   }
 
   downloadAllPendingPdf() {
+    if (!this.canPrintPdf) {
+      this.payPerCard(this.pendingBetsCount);
+      return;
+    }
     this.betSvc.getAllPendingBetsPdf().subscribe((blob: Blob) => {
       downloadBlob(blob, 'jogos-pendentes.pdf');
     }, (err) => {
       if (err.status === 404) {
         this.showToast('Nenhum jogo pendente pra imprimir.');
+      } else if (err.status === 402) {
+        this.payPerCard(this.pendingBetsCount);
       } else {
         this.showToast('Erro ao gerar PDF dos jogos pendentes.');
       }

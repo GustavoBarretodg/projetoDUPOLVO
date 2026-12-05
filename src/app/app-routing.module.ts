@@ -62,6 +62,10 @@ const routes: Routes = [
     loadChildren: () => import('./pages/conta/conta.module').then(m => m.ContaPageModule)
   },
   {
+    path: 'planos',
+    loadChildren: () => import('./pages/planos/planos.module').then(m => m.PlanosPageModule)
+  },
+  {
     path: 'meus-jogos',
     canActivate: [AuthGuard],
     loadChildren: () => import('./pages/meus-jogos/meus-jogos.module').then(m => m.MeusJogosPageModule)

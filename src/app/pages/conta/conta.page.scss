@@ -335,6 +335,52 @@ ion-content {
   }
 }
 
+.mc-plan-lock {
+  .mc-plan-lock-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+
+    ion-icon {
+      flex-shrink: 0;
+      font-size: 24px;
+      color: #8A9BAE;
+    }
+
+    strong {
+      display: block;
+      font-family: $dp-font-bold;
+      font-size: 14px;
+      color: var(--dp-blue-900, #1A3D5C);
+    }
+
+    span {
+      font-family: $dp-font-regular;
+      font-size: 13px;
+      color: var(--dp-blue-gray, #6B8299);
+    }
+  }
+
+  .mc-plan-lock-avulso {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed #C9D4DF;
+
+    > span {
+      display: block;
+      font-family: $dp-font-regular;
+      font-size: 13px;
+      color: var(--dp-blue-900, #1A3D5C);
+      margin-bottom: 10px;
+    }
+
+    .mc-print-all {
+      margin-bottom: 0;
+    }
+  }
+}
+
 .mc-btn-primary {
   background: var(--dp-orange, #F7941D);
   color: #FFFFFF;

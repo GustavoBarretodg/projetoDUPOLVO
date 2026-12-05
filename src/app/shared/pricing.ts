@@ -3,6 +3,9 @@
 // so muda por acao de admin, no backend.
 export const SERVICE_FEE_RATE = 0.2;
 
+// Preco avulso pra imprimir o PDF de um cartao, pra quem nao tem plano.
+export const PDF_CARD_PRICE = 0.5;
+
 export interface OrderTotals {
   subtotal: number;
   fee: number;

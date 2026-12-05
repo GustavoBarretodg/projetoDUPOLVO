@@ -248,10 +248,20 @@ public class BetService {
         }
 
         User user = userRepository.findById(requesterId).orElse(null);
+        requirePlanForPdf(user);
         return pdfService.generateBetCardPdf(bet, user);
     }
 
+    // Usuario comum so baixa o PDF se tiver plano (premium). Cambista (ADMIN) e
+    // super admin continuam liberados.
+    private void requirePlanForPdf(User user) {
+        if (user != null && "USER".equals(user.getRole()) && !Boolean.TRUE.equals(user.getPremium())) {
+            throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED, "plan_required");
+        }
+    }
+
     public byte[] generateAllPendingBetsPdf(Long idUser) {
+        requirePlanForPdf(userRepository.findById(idUser).orElse(null));
         List<Bet> pending = betRepository.findByIdUser(idUser).stream()
                 .filter(b -> !Boolean.TRUE.equals(b.getMarked()))
                 .collect(Collectors.toList());
