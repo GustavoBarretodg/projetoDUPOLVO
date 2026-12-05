@@ -34,7 +34,8 @@ public class AuthController {
         String password = body.get("password");
         String role = body.get("role");
         String city = body.get("city");
-        return ResponseEntity.ok(authService.register(name, email, phone, password, role, city));
+        String birthDate = body.get("birthDate");
+        return ResponseEntity.ok(authService.register(name, email, phone, password, role, city, birthDate));
     }
 
     @PostMapping("/forgot-password")

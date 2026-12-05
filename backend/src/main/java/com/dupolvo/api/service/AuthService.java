@@ -5,12 +5,17 @@ import com.dupolvo.api.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
 @Service
 public class AuthService {
+
+    private static final int MIN_AGE = 18;
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -56,11 +61,29 @@ public class AuthService {
         return response;
     }
 
-    public Map<String, Object> register(String name, String email, String phone, String password, String role, String city) {
+    public Map<String, Object> register(String name, String email, String phone, String password, String role, String city, String birthDate) {
         Map<String, Object> response = new HashMap<>();
 
         if (city == null || city.isBlank()) {
             response.put("message", "city_required");
+            return response;
+        }
+
+        if (birthDate == null || birthDate.isBlank()) {
+            response.put("message", "birth_date_required");
+            return response;
+        }
+
+        LocalDate parsedBirthDate;
+        try {
+            parsedBirthDate = LocalDate.parse(birthDate);
+        } catch (DateTimeParseException e) {
+            response.put("message", "birth_date_invalid");
+            return response;
+        }
+
+        if (parsedBirthDate.isAfter(LocalDate.now()) || Period.between(parsedBirthDate, LocalDate.now()).getYears() < MIN_AGE) {
+            response.put("message", "underage");
             return response;
         }
 
@@ -91,6 +114,7 @@ public class AuthService {
         user.setRole(normalizedRole);
         user.setCity(city.trim());
         user.setStatus(status);
+        user.setBirthDate(parsedBirthDate);
 
         userRepository.save(user);
 

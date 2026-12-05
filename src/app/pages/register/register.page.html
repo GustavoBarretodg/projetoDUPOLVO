@@ -42,6 +42,11 @@
         </div>
 
         <div class="auth-field">
+          <label>Data de nascimento</label>
+          <ion-input type="date" #birthDate></ion-input>
+        </div>
+
+        <div class="auth-field">
           <label>Tipo de conta</label>
           <ion-segment [(ngModel)]="selectedRole" class="auth-segment">
             <ion-segment-button value="USER">
@@ -53,7 +58,7 @@
           </ion-segment>
         </div>
 
-        <button class="auth-submit" (click)="onRegister(name, email, phone, password, city)">Criar conta</button>
+        <button class="auth-submit" (click)="onRegister(name, email, phone, password, city, birthDate)">Criar conta</button>
 
         <p class="auth-switch">Já tem conta? <span (click)="goToLogin()">Entrar</span></p>
       </div>

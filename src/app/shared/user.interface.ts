@@ -9,4 +9,5 @@ export interface User {
     city?: string;
     status?: string;
     premium?: boolean;
+    birthDate?: string;
 }

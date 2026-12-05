@@ -3,6 +3,7 @@ package com.dupolvo.api.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -34,6 +35,11 @@ public class User {
 
     @Column(nullable = false, columnDefinition = "VARCHAR(255) DEFAULT ''")
     private String city = "";
+
+    // Nullable porque usuarios cadastrados antes dessa validacao existir nao
+    // tem essa data; so e exigida a partir do /register novo.
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
 
     @Column(nullable = false, columnDefinition = "VARCHAR(20) DEFAULT 'ACTIVE'")
     private String status = "ACTIVE";
@@ -92,6 +98,9 @@ public class User {
 
     public String getCity() { return city; }
     public void setCity(String city) { this.city = city; }
+
+    public LocalDate getBirthDate() { return birthDate; }
+    public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
