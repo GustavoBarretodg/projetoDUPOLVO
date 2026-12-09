@@ -95,84 +95,376 @@ ion-content {
   }
 }
 
-.dash_card {
+$c-marked: #2F89C5;
+$c-winner: #F7941D;
+$ink: #1A3D5C;
+$muted: #6B8299;
+
+.muted {
+  font-size: 12px;
+  color: $muted;
+}
+
+.dash_filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: $dp-font-semibold;
+    font-size: 13px;
+    color: $ink;
+  }
+
+  input[type="month"] {
+    font-family: $dp-font-regular;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: $ink;
+    @include dp-border(1.5px);
+  }
+}
+
+.back_link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  margin-bottom: 10px;
+  font-family: $dp-font-semibold;
+  font-size: 13px;
+  color: $c-marked;
+  cursor: pointer;
+}
+
+.detail_title {
+  font-family: $dp-font-bold;
+  font-size: 20px;
+  color: $ink;
+  margin: 0 0 4px;
+
+  small {
+    font-family: $dp-font-regular;
+    font-size: 13px;
+    color: $muted;
+    margin-left: 6px;
+  }
+}
+
+// ===== Grafico =====
+.chart_card {
+  position: relative;
+  background: #FFFFFF;
   border-radius: 12px;
-  margin-bottom: 12px;
+  padding: 16px;
+  margin-bottom: 18px;
   @include dp-border();
   @include dp-offset-shadow();
+}
 
-  .dash_head {
-    display: flex;
+.chart_title {
+  font-family: $dp-font-bold;
+  font-size: 15px;
+  color: $ink;
+  margin: 0 0 8px;
+}
+
+.chart_legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: $ink;
+  margin-bottom: 14px;
+
+  span {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
-
-    strong {
-      font-size: 15px;
-      color: #222;
-    }
-
-    ion-badge {
-      @include dp-border(1.5px, $dp-border-color);
-    }
+    gap: 6px;
   }
 
-  .dash_stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 12px;
+  .sw {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+}
+
+.sw_marked { background: $c-marked; }
+.sw_winner { background: $c-winner; }
+
+.chart_row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+
+  & + .chart_row {
+    border-top: 1px solid #EEF2F6;
+  }
+}
+
+.chart_city {
+  font-family: $dp-font-semibold;
+  font-size: 12px;
+  color: $ink;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart_bars {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chart_bar_line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 18px;
+  cursor: default;
+
+  &:hover .chart_bar {
+    filter: brightness(0.92);
+  }
+}
+
+.chart_bar {
+  height: 12px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  transition: width .3s ease;
+}
+
+.bar_marked { background: $c-marked; }
+.bar_winner { background: $c-winner; }
+
+.chart_value {
+  font-family: $dp-font-semibold;
+  font-size: 11px;
+  color: $ink;
+}
+
+.chart_tooltip {
+  min-height: 18px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: $ink;
+  opacity: 0;
+  transition: opacity .15s ease;
+
+  &.visible {
+    opacity: 1;
+  }
+}
+
+.chart_note {
+  font-size: 11px;
+  color: $muted;
+  margin: 6px 0 12px;
+}
+
+// ===== Cards de cidade / cambista =====
+.city_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.city_card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 14px;
+  cursor: pointer;
+  font-family: $dp-font-regular;
+  @include dp-border();
+  @include dp-offset-shadow(3px, 3px);
+  transition: transform .12s ease, box-shadow .12s ease;
+
+  &:hover {
+    transform: translate(-1px, -1px);
+    @include dp-offset-shadow(5px, 5px);
   }
 
-  .dash_stat {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    background: #F0F4F8;
-    border-radius: 10px;
-    padding: 10px 6px;
+  &:active {
+    transform: translate(2px, 2px);
+    @include dp-offset-shadow(1px, 1px);
+  }
+}
 
-    .dash_stat_value {
-      font-family: $dp-font-bold;
-      font-size: 18px;
-      color: var(--dp-blue-900, #1A3D5C);
-    }
+.city_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 
-    .dash_stat_label {
-      font-size: 10px;
-      color: #666;
-      margin-top: 2px;
-    }
+  strong {
+    font-family: $dp-font-bold;
+    font-size: 15px;
+    color: $ink;
   }
 
-  .dash_boloes {
-    border-top: 1px solid #E4E9EF;
-    padding-top: 10px;
-
-    .dash_boloes_label {
-      display: block;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      color: #999;
-      margin-bottom: 6px;
-    }
-
-    .dash_bolao_row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      color: #333;
-      padding: 4px 0;
-
-      .dash_bolao_qtd {
-        font-family: $dp-font-semibold;
-        color: var(--dp-blue-500, #2F89C5);
-      }
-    }
+  ion-icon {
+    color: $c-marked;
+    font-size: 18px;
   }
+}
+
+.city_stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: $muted;
+
+  b {
+    font-family: $dp-font-bold;
+    color: $ink;
+  }
+
+  .warn b {
+    color: #C0392B;
+  }
+}
+
+.city_alert {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-family: $dp-font-semibold;
+  color: #A8331F;
+  background: #FDECEA;
+  border-radius: 8px;
+  padding: 6px 8px;
+
+  &.big {
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+}
+
+// ===== Listas de apostas =====
+.bet_list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.bet_row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border-radius: 10px;
+  padding: 10px 12px;
+  border: 1px solid #E4E9EF;
+
+  &.winner {
+    border: 2px solid $c-winner;
+    background: #FFF7EC;
+  }
+
+  strong {
+    font-size: 13px;
+    color: $ink;
+  }
+}
+
+.bet_who {
+  display: flex;
+  flex-direction: column;
+}
+
+.bet_numbers {
+  font-family: monospace;
+  font-size: 12px;
+  color: $ink;
+}
+
+.bet_hits {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: $dp-font-semibold;
+  font-size: 12px;
+  color: $ink;
+  white-space: nowrap;
+
+  ion-icon {
+    color: $c-winner;
+  }
+}
+
+@media (max-width: 600px) {
+  .bet_row {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ===== Cambista =====
+.kpi_row,
+.tier_row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+
+.kpi,
+.tier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: #FFFFFF;
+  border-radius: 10px;
+  padding: 12px 8px;
+  @include dp-border(1.5px);
+}
+
+.kpi_value,
+.tier_value {
+  font-family: $dp-font-bold;
+  font-size: 22px;
+  color: $ink;
+}
+
+.kpi_label,
+.tier_label {
+  font-size: 11px;
+  color: $muted;
+  margin-top: 2px;
+}
+
+.tier_15 {
+  border: 2px solid $c-winner;
+  background: #FFF7EC;
+}
+
+.tier_below .tier_value {
+  color: $muted;
+}
+
+.empty_msg.small {
+  padding: 10px 0;
 }
 
 .danger_zone {

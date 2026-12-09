@@ -94,16 +94,6 @@ public class AuthService {
 
         String normalizedRole = (role != null && role.equals("ADMIN")) ? "ADMIN" : "USER";
 
-        if (normalizedRole.equals("ADMIN")) {
-            // Considera a cidade ocupada so por um admin ATIVO ou PENDENTE - um admin
-            // REJECTED nao deve travar a cidade pra sempre.
-            boolean adminExists = !userRepository.findByCityAndRoleAndStatusNot(city, "ADMIN", "REJECTED").isEmpty();
-            if (adminExists) {
-                response.put("message", "city_admin_exists");
-                return response;
-            }
-        }
-
         String status = normalizedRole.equals("ADMIN") ? "PENDING" : "ACTIVE";
 
         User user = new User();

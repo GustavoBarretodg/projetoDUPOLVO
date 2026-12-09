@@ -11,55 +11,254 @@
 
 <ion-content class="ion-padding">
 
-  <div class="section_header">
-    <ion-icon name="bar-chart-outline"></ion-icon>
-    <span>Admins regionais</span>
-    <ion-button class="dp-pill-btn" fill="clear" size="small" (click)="loadDashboard()">
+  <!-- Filtro de mes (vale pra todas as telas do dashboard) -->
+  <div class="dash_filter">
+    <label>
+      <ion-icon name="calendar-outline"></ion-icon>
+      Mês
+      <input type="month" [value]="month" (change)="onMonthChange($any($event.target).value)" />
+    </label>
+    <ion-button class="dp-pill-btn" fill="clear" size="small" (click)="refresh()">
       <ion-icon name="refresh-outline" slot="icon-only"></ion-icon>
     </ion-button>
   </div>
 
-  <div *ngIf="dashboardLoading" class="loading_msg">
-    <ion-spinner name="crescent"></ion-spinner>
-    <span>Carregando...</span>
-  </div>
+  <!-- ===== Cidades ===== -->
+  <ng-container *ngIf="view === 'cities'">
+    <div class="section_header">
+      <ion-icon name="business-outline"></ion-icon>
+      <span>Cidades — {{ monthLabel }}</span>
+    </div>
 
-  <div *ngIf="!dashboardLoading && dashboard.length === 0" class="empty_msg">
-    <ion-icon name="people-outline"></ion-icon>
-    <p>Nenhum admin regional ativo ainda.</p>
-  </div>
+    <div *ngIf="dashboardLoading" class="loading_msg">
+      <ion-spinner name="crescent"></ion-spinner>
+      <span>Carregando e conferindo resultados...</span>
+    </div>
 
-  <ion-card *ngFor="let a of dashboard" class="dash_card">
-    <ion-card-content>
-      <div class="dash_head">
-        <strong>{{ a.adminName }}</strong>
-        <ion-badge color="primary">{{ a.city }}</ion-badge>
+    <div *ngIf="!dashboardLoading && dashboard.length === 0" class="empty_msg">
+      <ion-icon name="people-outline"></ion-icon>
+      <p>Nenhuma cidade com clientes ou cambistas ainda.</p>
+    </div>
+
+    <ng-container *ngIf="!dashboardLoading && dashboard.length > 0">
+      <!-- Grafico: clientes com jogos marcados x ganhadores, por cidade -->
+      <div class="chart_card">
+        <h3 class="chart_title">Clientes com jogos marcados x ganhadores</h3>
+        <div class="chart_legend">
+          <span><i class="sw sw_marked"></i> Clientes com jogos marcados e conferidos</span>
+          <span><i class="sw sw_winner"></i> Ganhadores (11+ pontos)</span>
+        </div>
+
+        <div class="chart_row" *ngFor="let c of dashboard">
+          <span class="chart_city">{{ c.city }}</span>
+          <div class="chart_bars">
+            <div class="chart_bar_line"
+                 (mouseenter)="hoveredBar = { city: c.city, label: 'Clientes com jogos marcados', value: c.markedClients }"
+                 (mouseleave)="hoveredBar = null">
+              <div class="chart_bar bar_marked" [style.width]="barWidth(c.markedClients)"></div>
+              <span class="chart_value">{{ c.markedClients }}</span>
+            </div>
+            <div class="chart_bar_line"
+                 (mouseenter)="hoveredBar = { city: c.city, label: 'Ganhadores', value: c.winnerClients }"
+                 (mouseleave)="hoveredBar = null">
+              <div class="chart_bar bar_winner" [style.width]="barWidth(c.winnerClients)"></div>
+              <span class="chart_value">{{ c.winnerClients }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart_tooltip" [class.visible]="hoveredBar">
+          <ng-container *ngIf="hoveredBar">
+            <strong>{{ hoveredBar.city }}</strong> · {{ hoveredBar.label }}: <b>{{ hoveredBar.value }}</b>
+          </ng-container>
+        </div>
+        <p class="chart_note">Só Lotofácil e apostas avulsas, criadas no mês escolhido.</p>
       </div>
 
-      <div class="dash_stats">
-        <div class="dash_stat">
-          <span class="dash_stat_value">{{ a.directBetsInCity }}</span>
-          <span class="dash_stat_label">apostas avulsas na cidade</span>
+      <div class="city_grid">
+        <button class="city_card" *ngFor="let c of dashboard" (click)="openCity(c.city)">
+          <div class="city_head">
+            <strong>{{ c.city }}</strong>
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+          <div class="city_stats">
+            <span><b>{{ c.cambistas }}</b> {{ c.cambistas === 1 ? 'cambista' : 'cambistas' }}</span>
+            <span><b>{{ c.clients }}</b> clientes</span>
+            <span><b>{{ c.bets }}</b> apostas no mês</span>
+            <span><b>{{ c.markedClients }}</b> clientes com jogos marcados</span>
+            <span><b>{{ c.winnerClients }}</b> ganhadores</span>
+            <span [class.warn]="c.unmarkedBets > 0"><b>{{ c.unmarkedBets }}</b> não marcadas</span>
+          </div>
+          <div class="city_alert" *ngIf="c.unmarkedWinners > 0">
+            <ion-icon name="alert-circle"></ion-icon>
+            {{ c.unmarkedWinners }} {{ c.unmarkedWinners === 1 ? 'aposta não marcada teria ganhado' : 'apostas não marcadas teriam ganhado' }}
+          </div>
+        </button>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <!-- ===== Cidade: cambistas + nao marcados ===== -->
+  <ng-container *ngIf="view === 'city'">
+    <button class="back_link" (click)="backToCities()">
+      <ion-icon name="chevron-back-outline"></ion-icon> Cidades
+    </button>
+
+    <div *ngIf="cityLoading" class="loading_msg">
+      <ion-spinner name="crescent"></ion-spinner>
+      <span>Carregando...</span>
+    </div>
+
+    <ng-container *ngIf="!cityLoading && cityDetail">
+      <h2 class="detail_title">{{ cityDetail.city }} <small>{{ monthLabel }}</small></h2>
+
+      <div class="section_header">
+        <ion-icon name="people-outline"></ion-icon>
+        <span>Cambistas</span>
+      </div>
+
+      <div *ngIf="cityDetail.cambistas.length === 0" class="empty_msg small">
+        <p>Nenhum cambista ativo nesta cidade.</p>
+      </div>
+
+      <div class="city_grid">
+        <button class="city_card" *ngFor="let c of cityDetail.cambistas" (click)="openCambista(c)">
+          <div class="city_head">
+            <strong>{{ c.name }}</strong>
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+          <span class="muted">{{ c.phone }} · {{ c.email }}</span>
+          <div class="city_stats">
+            <span><b>{{ c.markedBets }}</b> apostas marcadas</span>
+            <span><b>{{ c.markedClients }}</b> clientes</span>
+            <span><b>{{ c.winnerClients }}</b> ganhadores</span>
+          </div>
+        </button>
+      </div>
+
+      <p class="chart_note" *ngIf="cityDetail.markedWithoutCambista > 0">
+        *{{ cityDetail.markedWithoutCambista }} {{ cityDetail.markedWithoutCambista === 1 ? 'aposta foi marcada' : 'apostas foram marcadas' }} antes de o sistema registrar qual cambista marcou.
+      </p>
+
+      <div class="section_header">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>Jogos que nenhum cambista marcou ({{ cityDetail.unmarked.length }})</span>
+      </div>
+
+      <div class="city_alert big" *ngIf="cityDetail.unmarkedWinners > 0">
+        <ion-icon name="alert-circle"></ion-icon>
+        Atenção: {{ cityDetail.unmarkedWinners }} {{ cityDetail.unmarkedWinners === 1 ? 'aposta não marcada fez' : 'apostas não marcadas fizeram' }} 11 pontos ou mais.
+      </div>
+
+      <div *ngIf="cityDetail.unmarked.length === 0" class="empty_msg small">
+        <p>Todos os jogos do mês foram marcados.</p>
+      </div>
+
+      <div class="bet_list" *ngIf="cityDetail.unmarked.length > 0">
+        <div class="bet_row" *ngFor="let b of cityDetail.unmarked" [class.winner]="b.winner">
+          <div class="bet_who">
+            <strong>{{ b.userName }}</strong>
+            <span class="muted">{{ b.userPhone }} · {{ b.createdAt | date:'dd/MM HH:mm' }}</span>
+          </div>
+          <span class="bet_numbers">{{ formatNumbers(b.numbers) }}</span>
+          <span class="bet_hits" *ngIf="b.hits !== null">
+            <ion-icon *ngIf="b.winner" name="trophy"></ion-icon>
+            {{ b.hits }} pts · conc. {{ b.concurso }}
+          </span>
+          <span class="bet_hits muted" *ngIf="b.hits === null">sem resultado</span>
         </div>
-        <div class="dash_stat">
-          <span class="dash_stat_value">{{ a.pendingBetsInCity }}</span>
-          <span class="dash_stat_label">aguardando marcação</span>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <!-- ===== Cambista ===== -->
+  <ng-container *ngIf="view === 'cambista'">
+    <button class="back_link" (click)="backToCity()">
+      <ion-icon name="chevron-back-outline"></ion-icon> {{ cityDetail?.city || 'Cidade' }}
+    </button>
+
+    <div *ngIf="cambistaLoading" class="loading_msg">
+      <ion-spinner name="crescent"></ion-spinner>
+      <span>Carregando...</span>
+    </div>
+
+    <ng-container *ngIf="!cambistaLoading && cambistaDetail">
+      <h2 class="detail_title">{{ cambistaDetail.name }} <small>{{ cambistaDetail.city }} · {{ monthLabel }}</small></h2>
+      <span class="muted">{{ cambistaDetail.phone }} · {{ cambistaDetail.email }}</span>
+
+      <div class="kpi_row">
+        <div class="kpi">
+          <span class="kpi_value">{{ cambistaDetail.markedClients }}</span>
+          <span class="kpi_label">clientes com jogos marcados e conferidos</span>
         </div>
-        <div class="dash_stat">
-          <span class="dash_stat_value">{{ a.bolaoParticipants }}</span>
-          <span class="dash_stat_label">cotas de bolão vendidas</span>
+        <div class="kpi">
+          <span class="kpi_value">{{ cambistaDetail.markedBets }}</span>
+          <span class="kpi_label">apostas marcadas</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi_value">{{ cambistaDetail.awaitingResult }}</span>
+          <span class="kpi_label">aguardando resultado</span>
         </div>
       </div>
 
-      <div class="dash_boloes" *ngIf="a.bolaosSold.length">
-        <span class="dash_boloes_label">Bolões (por cotas vendidas)</span>
-        <div class="dash_bolao_row" *ngFor="let b of a.bolaosSold">
-          <span>{{ b.name }}</span>
-          <span class="dash_bolao_qtd">{{ b.quotasSold }}/{{ b.maxQuotas }}</span>
+      <div class="section_header">
+        <ion-icon name="podium-outline"></ion-icon>
+        <span>Acertos das apostas conferidas</span>
+      </div>
+
+      <div class="tier_row">
+        <div class="tier tier_15">
+          <span class="tier_value">{{ cambistaDetail.tiers.t15 }}</span>
+          <span class="tier_label">15 pontos</span>
+        </div>
+        <div class="tier">
+          <span class="tier_value">{{ cambistaDetail.tiers.t13_14 }}</span>
+          <span class="tier_label">13 a 14 pontos</span>
+        </div>
+        <div class="tier">
+          <span class="tier_value">{{ cambistaDetail.tiers.t11_12 }}</span>
+          <span class="tier_label">11 a 12 pontos</span>
+        </div>
+        <div class="tier tier_below">
+          <span class="tier_value">{{ cambistaDetail.tiers.below }}</span>
+          <span class="tier_label">abaixo do mínimo (&lt;11)</span>
         </div>
       </div>
-    </ion-card-content>
-  </ion-card>
+
+      <div class="section_header">
+        <ion-icon name="trophy-outline"></ion-icon>
+        <span>Ganhadores de 15 pontos no mês</span>
+      </div>
+
+      <div *ngIf="cambistaDetail.winners15.length === 0" class="empty_msg small">
+        <p>Nenhum ganhador de 15 pontos neste mês.</p>
+      </div>
+
+      <div class="bet_list" *ngIf="cambistaDetail.winners15.length > 0">
+        <div class="bet_row winner" *ngFor="let b of cambistaDetail.winners15">
+          <div class="bet_who">
+            <strong>{{ b.userName }}</strong>
+            <span class="muted">{{ b.userPhone }} · {{ b.createdAt | date:'dd/MM HH:mm' }}</span>
+          </div>
+          <span class="bet_numbers">{{ formatNumbers(b.numbers) }}</span>
+          <span class="bet_hits"><ion-icon name="trophy"></ion-icon> conc. {{ b.concurso }}</span>
+        </div>
+      </div>
+
+      <ng-container *ngIf="cambistaDetail.bolaosSold.length">
+        <div class="section_header">
+          <ion-icon name="people-circle-outline"></ion-icon>
+          <span>Bolões (por cotas vendidas)</span>
+        </div>
+        <div class="bet_list">
+          <div class="bet_row" *ngFor="let b of cambistaDetail.bolaosSold">
+            <strong>{{ b.name }}</strong>
+            <span class="bet_hits">{{ b.quotasSold }}/{{ b.maxQuotas }}</span>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+  </ng-container>
 
   <div class="section_header">
     <ion-icon name="time-outline"></ion-icon>

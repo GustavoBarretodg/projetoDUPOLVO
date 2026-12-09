@@ -17,6 +17,17 @@ export class SuperAdminPage implements OnInit {
   dashboard: any[] = [];
   dashboardLoading = true;
 
+  month = SuperAdminPage.currentMonth();
+  view: 'cities' | 'city' | 'cambista' = 'cities';
+
+  cityDetail: any = null;
+  cityLoading = false;
+
+  cambistaDetail: any = null;
+  cambistaLoading = false;
+
+  hoveredBar: { city: string, label: string, value: number } | null = null;
+
   constructor(
     private superAdminSvc: SuperAdminService,
     private storage: StorageService,
@@ -41,15 +52,85 @@ export class SuperAdminPage implements OnInit {
     });
   }
 
+  private static currentMonth(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  get monthLabel(): string {
+    const [y, m] = this.month.split('-').map(Number);
+    const name = new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
+    return `${name} de ${y}`;
+  }
+
+  onMonthChange(value: string) {
+    if (!value) return;
+    this.month = value;
+    this.refresh();
+  }
+
+  refresh() {
+    this.loadDashboard();
+    if (this.view === 'city' && this.cityDetail) this.openCity(this.cityDetail.city);
+    if (this.view === 'cambista' && this.cambistaDetail) this.openCambista(this.cambistaDetail);
+  }
+
   loadDashboard() {
     this.dashboardLoading = true;
-    this.superAdminSvc.getDashboard().subscribe((res) => {
+    this.superAdminSvc.getDashboard(this.month).subscribe((res) => {
       this.dashboard = res.data || [];
       this.dashboardLoading = false;
     }, () => {
       this.showToast('Erro ao carregar dashboard');
       this.dashboardLoading = false;
     });
+  }
+
+  // Escala comum do grafico: as duas series sao contagem de clientes.
+  get chartMax(): number {
+    return Math.max(1, ...this.dashboard.map(c => Math.max(c.markedClients, c.winnerClients)));
+  }
+
+  barWidth(value: number): string {
+    return `${(value / this.chartMax) * 100}%`;
+  }
+
+  openCity(city: string) {
+    this.view = 'city';
+    this.cityLoading = true;
+    this.superAdminSvc.getCityDetail(city, this.month).subscribe((res) => {
+      this.cityDetail = res;
+      this.cityLoading = false;
+    }, () => {
+      this.showToast('Erro ao carregar a cidade');
+      this.cityLoading = false;
+    });
+  }
+
+  openCambista(cambista: any) {
+    this.view = 'cambista';
+    this.cambistaLoading = true;
+    this.superAdminSvc.getCambistaDetail(cambista.id, this.month).subscribe((res) => {
+      this.cambistaDetail = res;
+      this.cambistaLoading = false;
+    }, () => {
+      this.showToast('Erro ao carregar o cambista');
+      this.cambistaLoading = false;
+    });
+  }
+
+  backToCities() {
+    this.view = 'cities';
+    this.cityDetail = null;
+  }
+
+  backToCity() {
+    this.view = 'city';
+    this.cambistaDetail = null;
+  }
+
+  formatNumbers(numbers: number[]): string {
+    return (numbers || []).map(n => (n < 10 ? '0' + n : '' + n)).join(' ');
   }
 
   async approveAdmin(admin: any) {

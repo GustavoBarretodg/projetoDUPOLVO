@@ -16,9 +16,22 @@ public class SuperAdminController {
         this.superAdminService = superAdminService;
     }
 
+    // month no formato yyyy-MM; vazio = mes atual.
     @GetMapping("/dashboard")
-    public ResponseEntity<Map<String, Object>> getDashboard() {
-        return ResponseEntity.ok(superAdminService.getDashboard());
+    public ResponseEntity<Map<String, Object>> getDashboard(@RequestParam(required = false) String month) {
+        return ResponseEntity.ok(superAdminService.getDashboard(month));
+    }
+
+    @GetMapping("/city")
+    public ResponseEntity<Map<String, Object>> getCityDetail(@RequestParam String city,
+                                                             @RequestParam(required = false) String month) {
+        return ResponseEntity.ok(superAdminService.getCityDetail(city, month));
+    }
+
+    @GetMapping("/cambista/{id}")
+    public ResponseEntity<Map<String, Object>> getCambistaDetail(@PathVariable Long id,
+                                                                 @RequestParam(required = false) String month) {
+        return ResponseEntity.ok(superAdminService.getCambistaDetail(id, month));
     }
 
     @GetMapping("/pending-admins")

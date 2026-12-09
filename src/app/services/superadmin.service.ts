@@ -7,8 +7,16 @@ export class SuperAdminService {
 
   constructor(private http: HttpClient) {}
 
-  getDashboard() {
-    return this.http.get<any>(`${API_URL}/superadmin/dashboard`);
+  getDashboard(month: string) {
+    return this.http.get<any>(`${API_URL}/superadmin/dashboard`, { params: { month } });
+  }
+
+  getCityDetail(city: string, month: string) {
+    return this.http.get<any>(`${API_URL}/superadmin/city`, { params: { city, month } });
+  }
+
+  getCambistaDetail(id: number, month: string) {
+    return this.http.get<any>(`${API_URL}/superadmin/cambista/${id}`, { params: { month } });
   }
 
   getPendingAdmins() {

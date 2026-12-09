@@ -59,10 +59,6 @@ export class RegisterPage implements OnInit {
         this.showToast('Este e-mail já está cadastrado.');
         return;
       }
-      if (res.message === 'city_admin_exists') {
-        this.showToast(`Já existe um administrador em ${params.city}.`);
-        return;
-      }
       if (res.message === 'city_required') {
         this.showToast('Informe a cidade.');
         return;

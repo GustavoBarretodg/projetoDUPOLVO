@@ -66,6 +66,29 @@ public class LoteriaResultadoService {
         }
     }
 
+    // Resultado de um concurso especifico (sem cache: quem chama guarda no banco).
+    public Map<String, Object> getByConcurso(String gameKey, int concurso) {
+        String slug = API_SLUGS.get(gameKey);
+        if (slug == null) return null;
+
+        try {
+            RawResultado raw = restClient.get()
+                    .uri("https://loteriascaixa-api.herokuapp.com/api/" + slug + "/" + concurso)
+                    .retrieve()
+                    .body(RawResultado.class);
+
+            if (raw == null || raw.dezenas == null || raw.data == null) return null;
+
+            return Map.of(
+                    "concurso", raw.concurso,
+                    "data", raw.data,
+                    "dezenas", raw.dezenas.stream().sorted().toList()
+            );
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     private static class CacheEntry {
         final Map<String, Object> data;
         final Instant cachedAt;

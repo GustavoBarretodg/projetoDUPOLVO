@@ -44,6 +44,32 @@ public class Bet {
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    // Cambista que marcou; qualquer cambista da cidade pode marcar.
+    @Column(name = "marked_by")
+    private Long markedBy;
+
+    // Preenchidos pelo BetCheckService quando o concurso da aposta sai.
+    @Column(name = "concurso")
+    private Integer concurso;
+
+    @Column(name = "hits")
+    private Integer hits;
+
+    @Column(name = "checked_at")
+    private LocalDateTime checkedAt;
+
+    public Long getMarkedBy() { return markedBy; }
+    public void setMarkedBy(Long markedBy) { this.markedBy = markedBy; }
+
+    public Integer getConcurso() { return concurso; }
+    public void setConcurso(Integer concurso) { this.concurso = concurso; }
+
+    public Integer getHits() { return hits; }
+    public void setHits(Integer hits) { this.hits = hits; }
+
+    public LocalDateTime getCheckedAt() { return checkedAt; }
+    public void setCheckedAt(LocalDateTime checkedAt) { this.checkedAt = checkedAt; }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

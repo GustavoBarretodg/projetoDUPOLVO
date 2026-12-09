@@ -187,6 +187,13 @@ public class BetService {
             return info;
         }
 
+        if (bet.getCheckedAt() != null) {
+            info.put("resultStatus", "AVAILABLE");
+            info.put("concurso", bet.getConcurso());
+            info.put("hits", bet.getHits());
+            return info;
+        }
+
         Map<String, Object> resultado = loteriaResultadoService.getLatest(bet.getGameType());
         if (resultado == null) {
             return info;

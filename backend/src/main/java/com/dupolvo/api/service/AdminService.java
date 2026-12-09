@@ -105,6 +105,7 @@ public class AdminService {
 
         bet.setMarked(marked);
         bet.setMarkedAt(marked ? LocalDateTime.now() : null);
+        bet.setMarkedBy(marked ? adminId : null);
         betRepository.save(bet);
 
         response.put("message", "bet_updated");
