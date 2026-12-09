@@ -129,8 +129,8 @@ export class SuperAdminPage implements OnInit {
     this.cambistaDetail = null;
   }
 
-  formatNumbers(numbers: number[]): string {
-    return (numbers || []).map(n => (n < 10 ? '0' + n : '' + n)).join(' ');
+  pad(n: number): string {
+    return n < 10 ? '0' + n : '' + n;
   }
 
   async approveAdmin(admin: any) {

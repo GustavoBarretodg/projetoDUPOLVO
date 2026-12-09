@@ -1,155 +1,237 @@
 @import '../../../theme/dp-tokens';
 
-ion-content {
-  --background: #f4f4f4;
-}
+// Dashboard do admin principal no mesmo padrao visual de "Minha conta"
+// (conta.page.scss): fundo azul-claro, cards brancos com borda 2px + sombra
+// deslocada, radius 16, Poppins e paleta azul do DuPolvo.
 
-.section_header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 12px;
-
-  ion-icon {
-    font-size: 20px;
-    color: #2F89C5;
-  }
-
-  ion-button {
-    margin-left: auto;
-  }
-}
-
-.loading_msg {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #666;
-  padding: 20px 0;
-
-  ion-spinner {
-    color: #2F89C5;
-  }
-}
-
-.empty_msg {
-  text-align: center;
-  color: #777;
-  padding: 30px 0;
-
-  ion-icon {
-    font-size: 48px;
-    color: #209869;
-    display: block;
-    margin-bottom: 8px;
-  }
-}
-
-.admin_card {
-  border-radius: 12px;
-  margin-bottom: 12px;
-  @include dp-border();
-  @include dp-offset-shadow();
-
-  .admin_info {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 14px;
-
-    .admin_icon {
-      font-size: 42px;
-      color: #2F89C5;
-      flex-shrink: 0;
-    }
-
-    .admin_details {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-
-      strong {
-        font-size: 15px;
-        color: #222;
-      }
-
-      span {
-        font-size: 13px;
-        color: #666;
-      }
-
-      ion-badge {
-        margin-top: 4px;
-        width: fit-content;
-        @include dp-border(1.5px, $dp-border-color);
-      }
-    }
-  }
-
-  .admin_actions {
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-  }
-}
-
+$ink: var(--dp-blue-900, #1A3D5C);
+$muted: var(--dp-blue-gray, #6B8299);
+$blue: var(--dp-blue-500, #2F89C5);
+$orange: var(--dp-orange, #F7941D);
 $c-marked: #2F89C5;
 $c-winner: #F7941D;
-$ink: #1A3D5C;
-$muted: #6B8299;
+$lotofacil: #930089;
+$danger: var(--ion-color-danger, #EB445A);
+$success: #209869;
+
+ion-content {
+  --background: #F0F4F8;
+}
+
+.sa {
+  min-height: 100%;
+  padding: 0 16px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
 
 .muted {
+  font-family: $dp-font-regular;
   font-size: 12px;
   color: $muted;
 }
 
-.dash_filter {
+// ==== Topo ====
+.sa-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  padding: 14px 0;
 
-  label {
+  .sa-brand {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-family: $dp-font-semibold;
-    font-size: 13px;
-    color: $ink;
-  }
 
-  input[type="month"] {
-    font-family: $dp-font-regular;
-    font-size: 13px;
-    padding: 6px 10px;
-    border-radius: 8px;
-    background: #FFFFFF;
-    color: $ink;
-    @include dp-border(1.5px);
+    img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+
+    span {
+      font-family: $dp-font-bold;
+      font-size: 16px;
+      color: $ink;
+    }
   }
 }
 
-.back_link {
+// Botao redondo branco (mesmo do "voltar" de Minha conta)
+.sa-round-btn {
+  background: #FFFFFF;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: none;
-  border: none;
+  justify-content: center;
   padding: 0;
-  margin-bottom: 10px;
-  font-family: $dp-font-semibold;
-  font-size: 13px;
-  color: $c-marked;
   cursor: pointer;
+  @include dp-border(1.5px);
+  transition: transform .12s ease;
+
+  ion-icon {
+    font-size: 20px;
+    color: $ink;
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &.small {
+    width: 32px;
+    height: 32px;
+
+    ion-icon {
+      font-size: 16px;
+    }
+  }
+
+  &.sa-logout ion-icon {
+    color: $danger;
+  }
 }
 
-.detail_title {
+// ==== Cabecalho ====
+.sa-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+
+  .sa-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    @include dp-border();
+
+    ion-icon {
+      font-size: 34px;
+      color: $blue;
+    }
+  }
+
+  .sa-head-info {
+    h1 {
+      font-family: $dp-font-bold;
+      font-size: 22px;
+      color: $ink;
+      margin: 0 0 2px;
+    }
+
+    span {
+      font-family: $dp-font-regular;
+      font-size: 12px;
+      color: $muted;
+    }
+  }
+
+  .sa-filter {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #FFFFFF;
+    border-radius: $dp-radius-card;
+    padding: 10px 12px;
+    @include dp-border();
+    @include dp-offset-shadow(3px, 3px);
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: $dp-font-semibold;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: $muted;
+
+      ion-icon {
+        font-size: 16px;
+        color: $blue;
+      }
+    }
+
+    input[type="month"] {
+      font-family: $dp-font-medium;
+      font-size: 14px;
+      color: $ink;
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 8px 12px;
+      @include dp-border(1.5px, var(--dp-blue-500, #2F89C5));
+    }
+
+    @media (max-width: 600px) {
+      margin-left: 0;
+      width: 100%;
+
+      input[type="month"] {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+  }
+}
+
+// ==== Navegacao (chips, igual ao menu mobile de Minha conta) ====
+.sa-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 18px;
+
+  .sa-crumb-sep {
+    flex-shrink: 0;
+    font-size: 14px;
+    color: $muted;
+  }
+}
+
+.sa-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFFFFF;
+  border-radius: $dp-radius-pill;
+  padding: 8px 14px;
+  font-family: $dp-font-semibold;
+  font-size: 12px;
+  color: $ink;
+  white-space: nowrap;
+  cursor: pointer;
+  @include dp-border(1.5px);
+
+  ion-icon {
+    font-size: 15px;
+  }
+
+  &.active {
+    background: var(--dp-blue-900, #1A3D5C);
+    color: #FFFFFF;
+    cursor: default;
+  }
+}
+
+// ==== Titulos ====
+.sa-title {
   font-family: $dp-font-bold;
   font-size: 20px;
   color: $ink;
-  margin: 0 0 4px;
+  margin: 0 0 14px;
 
   small {
     font-family: $dp-font-regular;
@@ -159,22 +241,109 @@ $muted: #6B8299;
   }
 }
 
-// ===== Grafico =====
-.chart_card {
-  position: relative;
-  background: #FFFFFF;
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 18px;
-  @include dp-border();
-  @include dp-offset-shadow();
+.sa-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: $dp-font-bold;
+  font-size: 16px;
+  color: $ink;
+  margin: 22px 0 12px;
+
+  ion-icon {
+    font-size: 20px;
+    color: $blue;
+  }
+
+  .sa-round-btn {
+    margin-left: auto;
+  }
+
+  &.sa-section-spaced {
+    margin-top: 36px;
+    padding-top: 22px;
+    border-top: 1px dashed #C9D4DF;
+  }
 }
 
-.chart_title {
+.sa-count {
+  font-family: $dp-font-bold;
+  font-size: 11px;
+  color: $muted;
+  background: #FFFFFF;
+  border-radius: $dp-radius-pill;
+  padding: 3px 10px;
+  @include dp-border(1.5px, #D5DEE7);
+}
+
+.sa-fine-print {
+  display: block;
+  font-size: 11px;
+  font-style: italic;
+  color: $muted;
+  margin: 10px 0 0;
+}
+
+// ==== Card base (igual .mc-card) ====
+.sa-card {
+  background: #FFFFFF;
+  border-radius: $dp-radius-card;
+  padding: 18px;
+  margin-bottom: 12px;
+  @include dp-border();
+  @include dp-offset-shadow(3px, 3px);
+}
+
+.sa-card-title {
   font-family: $dp-font-bold;
   font-size: 15px;
   color: $ink;
   margin: 0 0 8px;
+}
+
+// ==== Vazio / carregando (igual .mc-empty) ====
+.sa-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 36px 20px;
+
+  ion-spinner {
+    color: $blue;
+    margin-bottom: 10px;
+  }
+
+  .sa-empty-icon {
+    font-size: 40px;
+    color: $muted;
+    margin-bottom: 10px;
+
+    &.ok {
+      color: $success;
+    }
+  }
+
+  p {
+    font-family: $dp-font-medium;
+    font-size: 14px;
+    color: $muted;
+    margin: 0;
+  }
+
+  &.small {
+    padding: 20px;
+
+    .sa-empty-icon {
+      font-size: 30px;
+      margin-bottom: 6px;
+    }
+  }
+}
+
+// ==== Grafico ====
+.sa-chart {
+  margin-bottom: 18px;
 }
 
 .chart_legend {
@@ -194,7 +363,8 @@ $muted: #6B8299;
   .sw {
     width: 12px;
     height: 12px;
-    border-radius: 3px;
+    border-radius: 50%;
+    @include dp-border(1.5px);
   }
 }
 
@@ -206,10 +376,10 @@ $muted: #6B8299;
   grid-template-columns: 110px 1fr;
   align-items: center;
   gap: 10px;
-  padding: 6px 0;
+  padding: 8px 0;
 
   & + .chart_row {
-    border-top: 1px solid #EEF2F6;
+    border-top: 1px solid #E4E9EF;
   }
 }
 
@@ -225,7 +395,7 @@ $muted: #6B8299;
 .chart_bars {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .chart_bar_line {
@@ -241,9 +411,9 @@ $muted: #6B8299;
 }
 
 .chart_bar {
-  height: 12px;
-  min-width: 2px;
-  border-radius: 0 4px 4px 0;
+  height: 14px;
+  min-width: 4px;
+  border-radius: $dp-radius-pill;
   transition: width .3s ease;
 }
 
@@ -251,7 +421,7 @@ $muted: #6B8299;
 .bar_winner { background: $c-winner; }
 
 .chart_value {
-  font-family: $dp-font-semibold;
+  font-family: $dp-font-bold;
   font-size: 11px;
   color: $ink;
 }
@@ -269,32 +439,26 @@ $muted: #6B8299;
   }
 }
 
-.chart_note {
-  font-size: 11px;
-  color: $muted;
-  margin: 6px 0 12px;
-}
-
-// ===== Cards de cidade / cambista =====
-.city_grid {
+// ==== Grid de cards clicaveis (cidade / cambista / admin) ====
+.sa-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+  margin-bottom: 6px;
+
+  .sa-card {
+    margin-bottom: 0;
+  }
 }
 
-.city_card {
+.sa-click-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  width: 100%;
   text-align: left;
-  background: #FFFFFF;
-  border-radius: 12px;
-  padding: 14px;
   cursor: pointer;
   font-family: $dp-font-regular;
-  @include dp-border();
-  @include dp-offset-shadow(3px, 3px);
   transition: transform .12s ease, box-shadow .12s ease;
 
   &:hover {
@@ -308,27 +472,36 @@ $muted: #6B8299;
   }
 }
 
-.city_head {
+.sa-click-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 
   strong {
     font-family: $dp-font-bold;
-    font-size: 15px;
+    font-size: 16px;
     color: $ink;
   }
 
   ion-icon {
-    color: $c-marked;
-    font-size: 18px;
+    flex-shrink: 0;
+    font-size: 16px;
+    color: #FFFFFF;
+    background: $blue;
+    border-radius: 50%;
+    padding: 4px;
+    @include dp-border(1.5px);
   }
 }
 
-.city_stats {
+.sa-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px 10px;
+  gap: 6px;
+  background: #F0F4F8;
+  border-radius: 10px;
+  padding: 10px 12px;
   font-size: 12px;
   color: $muted;
 
@@ -338,148 +511,330 @@ $muted: #6B8299;
   }
 
   .warn b {
-    color: #C0392B;
+    color: $danger;
   }
 }
 
-.city_alert {
+// Alerta (pilula vermelha suave, mesmo formato do status de Minha conta)
+.sa-alert {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
   font-family: $dp-font-semibold;
+  font-size: 12px;
   color: #A8331F;
-  background: #FDECEA;
-  border-radius: 8px;
-  padding: 6px 8px;
+  background: rgba(235, 68, 90, 0.12);
+  border-radius: 10px;
+  padding: 8px 10px;
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 16px;
+  }
 
   &.big {
     font-size: 13px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border-radius: $dp-radius-card;
+    @include dp-border(1.5px, #A8331F);
   }
 }
 
-// ===== Listas de apostas =====
-.bet_list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 18px;
-}
-
-.bet_row {
-  display: grid;
-  grid-template-columns: minmax(140px, 1fr) auto auto;
-  align-items: center;
-  gap: 10px;
-  background: #FFFFFF;
-  border-radius: 10px;
-  padding: 10px 12px;
-  border: 1px solid #E4E9EF;
-
-  &.winner {
-    border: 2px solid $c-winner;
-    background: #FFF7EC;
-  }
-
-  strong {
-    font-size: 13px;
-    color: $ink;
-  }
-}
-
-.bet_who {
-  display: flex;
-  flex-direction: column;
-}
-
-.bet_numbers {
-  font-family: monospace;
-  font-size: 12px;
-  color: $ink;
-}
-
-.bet_hits {
+// ==== Status (igual .mc-bet-status) ====
+.sa-status {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-family: $dp-font-semibold;
-  font-size: 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
   color: $ink;
+  background: #F0F4F8;
+  border-radius: $dp-radius-pill;
+  padding: 4px 10px;
   white-space: nowrap;
 
   ion-icon {
-    color: $c-winner;
+    font-size: 12px;
+  }
+
+  &.win {
+    color: var(--dp-orange-dark, #D97A0A);
+    background: rgba(247, 148, 29, 0.16);
+  }
+
+  &.pending {
+    color: $muted;
+  }
+
+  &.city {
+    width: fit-content;
+    margin-top: 6px;
+    color: $blue;
+    background: rgba(47, 137, 197, 0.12);
   }
 }
 
-@media (max-width: 600px) {
-  .bet_row {
-    grid-template-columns: 1fr;
+// ==== Listas de apostas (um card com linhas, como o menu de Minha conta) ====
+.sa-list {
+  padding: 0;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.sa-bet,
+.sa-row {
+  padding: 14px 18px;
+
+  & + .sa-bet,
+  & + .sa-row {
+    border-top: 1px solid #E4E9EF;
   }
 }
 
-// ===== Cambista =====
-.kpi_row,
-.tier_row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+.sa-bet {
+  &.winner {
+    background: rgba(247, 148, 29, 0.08);
+    box-shadow: inset 4px 0 0 $c-winner;
+  }
+}
+
+.sa-bet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  margin: 14px 0 18px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
 }
 
-.kpi,
-.tier {
+.sa-bet-who {
+  display: flex;
+  flex-direction: column;
+
+  strong {
+    font-family: $dp-font-bold;
+    font-size: 14px;
+    color: $ink;
+  }
+}
+
+.sa-balls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+// Bolinha no mesmo formato de .mc-ball (cor da Lotofacil)
+.sa-ball {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $dp-font-bold;
+  font-size: 11px;
+  color: #FFFFFF;
+  background: $lotofacil;
+  @include dp-border(1.5px, $dp-border-color);
+}
+
+.sa-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  strong {
+    font-family: $dp-font-semibold;
+    font-size: 14px;
+    color: $ink;
+  }
+}
+
+// ==== KPIs / faixas de acertos ====
+.sa-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 14px 0 6px;
+
+  .sa-card {
+    margin-bottom: 0;
+  }
+}
+
+.sa-kpi {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  background: #FFFFFF;
-  border-radius: 10px;
-  padding: 12px 8px;
-  @include dp-border(1.5px);
-}
+  padding: 16px 10px;
 
-.kpi_value,
-.tier_value {
-  font-family: $dp-font-bold;
-  font-size: 22px;
-  color: $ink;
-}
-
-.kpi_label,
-.tier_label {
-  font-size: 11px;
-  color: $muted;
-  margin-top: 2px;
-}
-
-.tier_15 {
-  border: 2px solid $c-winner;
-  background: #FFF7EC;
-}
-
-.tier_below .tier_value {
-  color: $muted;
-}
-
-.empty_msg.small {
-  padding: 10px 0;
-}
-
-.danger_zone {
-  margin-top: 32px;
-
-  ion-item-divider {
-    background: transparent;
-    border-bottom: 1px solid rgba(235, 68, 90, 0.3);
-    margin-bottom: 12px;
+  .sa-kpi-value {
+    font-family: $dp-font-bold;
+    font-size: 26px;
+    line-height: 1.1;
+    color: $ink;
   }
 
-  .danger_note {
-    font-size: 12px;
-    color: #999;
-    text-align: center;
-    margin-top: 8px;
+  .sa-kpi-label {
+    font-family: $dp-font-regular;
+    font-size: 11px;
+    color: $muted;
+    margin-top: 4px;
+  }
+
+  &.tier-15 {
+    background: rgba(247, 148, 29, 0.10);
+    @include dp-offset-shadow(3px, 3px, $c-winner);
+
+    .sa-kpi-value {
+      color: var(--dp-orange-dark, #D97A0A);
+    }
+  }
+
+  &.tier-below .sa-kpi-value {
+    color: $muted;
+  }
+}
+
+// ==== Admins pendentes ====
+.sa-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sa-admin-info {
+  display: flex;
+  gap: 12px;
+
+  .sa-admin-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #F0F4F8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    @include dp-border(1.5px);
+
+    ion-icon {
+      font-size: 22px;
+      color: $blue;
+    }
+  }
+
+  .sa-admin-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+
+    strong {
+      font-family: $dp-font-bold;
+      font-size: 15px;
+      color: $ink;
+    }
+
+    > span:not(.sa-status) {
+      font-size: 12px;
+      color: $muted;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+.sa-admin-actions {
+  display: flex;
+  gap: 8px;
+
+  .sa-btn {
+    flex: 1;
+  }
+}
+
+// ==== Botoes (pilula, mesmo padrao de .mc-btn-primary) ====
+.sa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: $dp-font-bold;
+  font-size: 13px;
+  border-radius: $dp-radius-pill;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+
+  ion-icon {
+    font-size: 16px;
+  }
+
+  &.full {
+    width: 100%;
+  }
+}
+
+.sa-btn-success {
+  background: $success;
+  color: #FFFFFF;
+  border: none;
+  box-shadow: 0 4px 0 #17734F;
+
+  &:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #17734F;
+  }
+}
+
+.sa-btn-outline-danger {
+  background: #FFFFFF;
+  color: $danger;
+  @include dp-border(1.5px, var(--ion-color-danger, #EB445A));
+
+  &:active {
+    background: rgba(235, 68, 90, 0.08);
+  }
+}
+
+// ==== Zona de perigo ====
+.sa-danger {
+  margin-top: 36px;
+  border-style: dashed;
+  border-color: var(--ion-color-danger, #EB445A);
+  box-shadow: none;
+
+  .sa-danger-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+
+    ion-icon {
+      flex-shrink: 0;
+      font-size: 24px;
+      color: $danger;
+    }
+
+    strong {
+      display: block;
+      font-family: $dp-font-bold;
+      font-size: 14px;
+      color: $danger;
+    }
+
+    span {
+      font-family: $dp-font-regular;
+      font-size: 13px;
+      color: $muted;
+    }
   }
 }
