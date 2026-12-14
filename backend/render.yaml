@@ -27,7 +27,7 @@ services:
           name: dupolvo-db
           property: password
       - key: MAIL_PROVIDER
-        value: "console"
+        value: "resend"
       - key: RESEND_API_KEY
         sync: false
       - key: MAIL_FROM
