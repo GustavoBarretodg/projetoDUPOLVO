@@ -50,6 +50,7 @@ public class AdminService {
             item.put("bet", bet.getBet());
             item.put("marked", bet.getMarked());
             item.put("marked_at", bet.getMarkedAt());
+            item.put("print_requested", Boolean.TRUE.equals(bet.getPrintRequested()));
 
             User u = userCache.get(bet.getIdUser());
             if (u != null) {

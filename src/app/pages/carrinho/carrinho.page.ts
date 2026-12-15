@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { CartService, CartItem } from '../../services/cart.service';
 import { StorageService } from '../../services/storage.service';
 import { GAME_CONFIGS, formatBRL } from 'src/app/shared/game-config';
-import { calculateOrder } from 'src/app/shared/pricing';
+import { calculateOrder, PDF_CARD_PRICE } from 'src/app/shared/pricing';
 
 @Component({
   selector: 'app-carrinho',
@@ -28,7 +28,31 @@ export class CarrinhoPage implements OnInit {
   }
 
   get orderTotals() {
-    return calculateOrder(this.cart.getTotal(), this.user);
+    return calculateOrder(this.cart.getTotal(), this.user, this.cart.printCount);
+  }
+
+  get printFeeLabel(): string {
+    return formatBRL(this.orderTotals.printFee);
+  }
+
+  get cardPriceLabel(): string {
+    return formatBRL(PDF_CARD_PRICE);
+  }
+
+  get printableItems(): CartItem[] {
+    return this.cart.items.filter(item => item.type === 'bet');
+  }
+
+  get allPrintSelected(): boolean {
+    return this.printableItems.length > 0 && this.printableItems.every(item => item.print);
+  }
+
+  togglePrint(item: CartItem) {
+    this.cart.setPrint(item.id, !item.print);
+  }
+
+  togglePrintAll() {
+    this.cart.setPrintAll(!this.allPrintSelected);
   }
 
   get subtotalLabel(): string {

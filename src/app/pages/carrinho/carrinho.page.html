@@ -26,11 +26,28 @@
 
         <!-- Coluna 1: lista -->
         <div class="ct-list">
+          <div class="ct-print-bar" *ngIf="printableItems.length > 0">
+            <div class="ct-print-info">
+              <ion-icon name="print-outline"></ion-icon>
+              <div>
+                <strong>Imprimir cartões</strong>
+                <span *ngIf="!isPremium">{{ cardPriceLabel }} por cartão · libera após o cambista confirmar</span>
+                <span *ngIf="isPremium">Incluso no seu plano · libera após o cambista confirmar</span>
+              </div>
+            </div>
+            <button class="ct-print-all" (click)="togglePrintAll()">
+              Marcar todos
+              <span class="ct-check" [class.on]="allPrintSelected">
+                <ion-icon name="checkmark"></ion-icon>
+              </span>
+            </button>
+          </div>
+
           <div class="ct-table-head">
             <span>Loteria</span>
             <span>Dezenas / Bolão</span>
             <span>Valor</span>
-            <span></span>
+            <span>Imprimir</span>
           </div>
 
           <div class="ct-row" *ngFor="let item of items" [style.--accent]="getGameColor(item.gameType)">
@@ -59,6 +76,12 @@
             </div>
 
             <div class="ct-cell ct-cell-actions">
+              <button class="ct-print-toggle" *ngIf="item.type === 'bet'" title="Imprimir este cartão" (click)="togglePrint(item)">
+                <span class="ct-print-toggle-label">Imprimir</span>
+                <span class="ct-check" [class.on]="item.print">
+                  <ion-icon name="checkmark"></ion-icon>
+                </span>
+              </button>
               <button class="ct-remove" title="Excluir" (click)="remove(item)">
                 <ion-icon name="trash-outline"></ion-icon>
               </button>
@@ -78,6 +101,11 @@
           <div class="ct-payment-row" *ngIf="!isPremium">
             <p>Taxa de serviço (20%)</p>
             <span>{{ feeLabel }}</span>
+          </div>
+
+          <div class="ct-payment-row" *ngIf="orderTotals.printCount > 0">
+            <p>Impressão ({{ orderTotals.printCount }} × {{ isPremium ? 'incluso' : cardPriceLabel }})</p>
+            <span>{{ isPremium ? 'Grátis' : printFeeLabel }}</span>
           </div>
 
           <p class="ct-premium-note" *ngIf="isPremium">

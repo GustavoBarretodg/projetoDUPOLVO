@@ -110,9 +110,88 @@ ion-content {
   @include dp-offset-shadow(3px, 3px);
 }
 
+.ct-print-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #FFF7EC;
+  border-bottom: 2px solid #E4E9EF;
+
+  .ct-print-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    ion-icon {
+      font-size: 22px;
+      color: var(--dp-orange, #F7941D);
+      flex-shrink: 0;
+    }
+
+    strong {
+      display: block;
+      font-family: $dp-font-bold;
+      font-size: 13px;
+      color: var(--dp-blue-900, #1A3D5C);
+    }
+
+    span {
+      font-family: $dp-font-regular;
+      font-size: 11px;
+      color: var(--dp-blue-gray, #6B8299);
+    }
+  }
+}
+
+.ct-print-all,
+.ct-print-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  font-family: $dp-font-semibold;
+  font-size: 12px;
+  color: var(--dp-blue-900, #1A3D5C);
+  white-space: nowrap;
+}
+
+.ct-print-toggle-label {
+  display: none;
+}
+
+.ct-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  @include dp-border(2px);
+
+  ion-icon {
+    font-size: 15px;
+    color: #FFFFFF;
+    visibility: hidden;
+  }
+
+  &.on {
+    background: var(--ion-color-success, #2DD36F);
+
+    ion-icon {
+      visibility: visible;
+    }
+  }
+}
+
 .ct-table-head {
   display: grid;
-  grid-template-columns: 140px 1fr 110px 60px;
+  grid-template-columns: 140px 1fr 110px 110px;
   padding: 12px 16px;
   border-bottom: 2px solid #E4E9EF;
 
@@ -131,7 +210,7 @@ ion-content {
 
 .ct-row {
   display: grid;
-  grid-template-columns: 140px 1fr 110px 60px;
+  grid-template-columns: 140px 1fr 110px 110px;
   align-items: center;
   padding: 14px 16px;
   border-bottom: 1px solid #E4E9EF;
@@ -189,6 +268,12 @@ ion-content {
     color: var(--dp-blue-900, #1A3D5C);
   }
 
+  .ct-cell-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
   .ct-remove {
     background: transparent;
     border: none;
@@ -223,6 +308,10 @@ ion-content {
     .ct-cell-actions {
       order: 2;
       justify-self: end;
+    }
+
+    .ct-print-toggle-label {
+      display: inline;
     }
 
     .ct-cell-balls, .ct-cell-bolao {

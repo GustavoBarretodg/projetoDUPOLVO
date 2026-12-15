@@ -121,6 +121,11 @@
           <app-lottery-ball *ngFor="let n of bet.bet" [value]="n"></app-lottery-ball>
         </div>
 
+        <div class="print-requested" *ngIf="bet.print_requested">
+          <ion-icon name="print-outline"></ion-icon>
+          Cliente pediu impressão — cobrar + R$ 0,50
+        </div>
+
         <div class="bet-actions">
           <button class="action-btn dp-pill-btn" [class.active]="bet.marked" (click)="toggleMarked(bet)">
             <ion-icon [name]="bet.marked ? 'checkmark-circle' : 'checkmark-circle-outline'"></ion-icon>

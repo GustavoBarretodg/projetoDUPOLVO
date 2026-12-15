@@ -136,8 +136,10 @@ export class ContaPage implements OnInit {
     this.router.navigate(['/jogar'], { queryParams: { game: 'LOTOFACIL' } });
   }
 
-  // Usuario comum so imprime com plano; cambista/admin sempre pode.
-  get canPrintPdf(): boolean {
+  // Com plano (ou cambista/admin) imprime tudo; sem plano, so cartoes cuja
+  // impressao foi paga no pedido e ja confirmada pelo cambista (bet.printable,
+  // calculado no backend).
+  get hasPlan(): boolean {
     return this.user?.role !== 'USER' || isPremiumUser(this.user);
   }
 
@@ -145,65 +147,86 @@ export class ContaPage implements OnInit {
     return formatBRL(PDF_CARD_PRICE);
   }
 
-  get pendingBetsCount(): number {
-    return this.bets.filter(b => !b.marked).length;
-  }
-
-  get pendingBetsPriceLabel(): string {
-    return formatBRL(PDF_CARD_PRICE * this.pendingBetsCount);
-  }
-
   goToPlans() {
     this.router.navigate(['/planos']);
   }
 
-  async payPerCard(cards: number) {
+  // ==== Selecao de cartoes pra imprimir ====
+
+  public selectedIds = new Set<number>();
+
+  isSelected(bet: any): boolean {
+    return this.selectedIds.has(bet.id);
+  }
+
+  toggleSelect(bet: any) {
+    if (this.selectedIds.has(bet.id)) this.selectedIds.delete(bet.id);
+    else this.selectedIds.add(bet.id);
+  }
+
+  get allSelected(): boolean {
+    return this.bets.length > 0 && this.bets.every(b => this.selectedIds.has(b.id));
+  }
+
+  toggleSelectAll() {
+    this.selectedIds = this.allSelected ? new Set() : new Set(this.bets.map(b => b.id));
+  }
+
+  get selectedBets(): any[] {
+    return this.bets.filter(b => this.selectedIds.has(b.id));
+  }
+
+  get selectedUnpaidCount(): number {
+    return this.selectedBets.filter(b => !b.printable).length;
+  }
+
+  get selectedUnpaidLabel(): string {
+    return formatBRL(PDF_CARD_PRICE * this.selectedUnpaidCount);
+  }
+
+  async printSelected() {
+    const selected = this.selectedBets;
+    if (!selected.length) return;
+
+    const released = selected.filter(b => b.printable);
+    const unpaid = selected.length - released.length;
+    if (!unpaid) {
+      this.downloadBets(released);
+      return;
+    }
+
+    const buttons: any[] = [{ text: 'Conhecer planos', handler: () => this.goToPlans() }];
+    if (released.length) {
+      buttons.push({ text: `Imprimir só os liberados (${released.length})`, handler: () => this.downloadBets(released) });
+    }
+    buttons.push({ text: 'OK', role: 'cancel' });
+
     const alert = await this.alertCtrl.create({
-      header: 'Pagar por fora',
-      message: `${cards} ${cards === 1 ? 'cartão' : 'cartões'} × ${this.cardPriceLabel} = ${formatBRL(PDF_CARD_PRICE * cards)}. O pagamento avulso pelo app está em desenvolvimento — em breve você poderá pagar e baixar na hora.`,
-      buttons: [
-        { text: 'Conhecer planos', handler: () => this.goToPlans() },
-        { text: 'OK', role: 'cancel' }
-      ]
+      header: 'Pagar impressão',
+      message: `${unpaid} ${unpaid === 1 ? 'cartão' : 'cartões'} × ${this.cardPriceLabel} = ${formatBRL(PDF_CARD_PRICE * unpaid)}. `
+        + 'O pagamento da impressão pela sua conta chega em breve. Por enquanto, marque "Imprimir" no carrinho ao fazer o pedido, ou assine um plano.',
+      buttons
     });
     alert.present();
   }
 
-  downloadBetPdf(bet: any) {
-    if (!this.canPrintPdf) {
-      this.payPerCard(1);
+  private downloadBets(bets: any[]) {
+    if (bets.length === 1) {
+      this.downloadBetPdf(bets[0]);
       return;
     }
-    this.betSvc.getBetPdf(bet.id).subscribe((blob: Blob) => {
-      downloadBlob(blob, `cartao-${bet.id}.pdf`);
+    this.betSvc.getSelectedBetsPdf(bets.map(b => b.id)).subscribe((blob: Blob) => {
+      downloadBlob(blob, 'cartoes.pdf');
     }, (err) => {
-      if (err.status === 402) {
-        this.payPerCard(1);
-      } else {
-        this.showToast('Erro ao gerar PDF do cartão.');
-      }
+      this.showToast(err.status === 402 ? 'Algum cartão ainda não está liberado para impressão.' : 'Erro ao gerar o PDF.');
     });
   }
 
-  get hasPendingBets(): boolean {
-    return this.pendingBetsCount > 0;
-  }
-
-  downloadAllPendingPdf() {
-    if (!this.canPrintPdf) {
-      this.payPerCard(this.pendingBetsCount);
-      return;
-    }
-    this.betSvc.getAllPendingBetsPdf().subscribe((blob: Blob) => {
-      downloadBlob(blob, 'jogos-pendentes.pdf');
+  downloadBetPdf(bet: any) {
+    this.betSvc.getBetPdf(bet.id).subscribe((blob: Blob) => {
+      downloadBlob(blob, `cartao-${bet.id}.pdf`);
     }, (err) => {
-      if (err.status === 404) {
-        this.showToast('Nenhum jogo pendente pra imprimir.');
-      } else if (err.status === 402) {
-        this.payPerCard(this.pendingBetsCount);
-      } else {
-        this.showToast('Erro ao gerar PDF dos jogos pendentes.');
-      }
+      this.showToast(err.status === 402 ? 'Esse cartão ainda não está liberado para impressão.' : 'Erro ao gerar PDF do cartão.');
     });
   }
 

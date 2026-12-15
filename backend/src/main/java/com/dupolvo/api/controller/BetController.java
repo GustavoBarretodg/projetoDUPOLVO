@@ -27,7 +27,8 @@ public class BetController {
         List<Integer> numbers = (List<Integer>) body.get("bet");
         String gameType = body.containsKey("game_type") ? body.get("game_type").toString() : "LOTOFACIL";
         boolean force = body.containsKey("force") && Boolean.parseBoolean(body.get("force").toString());
-        return ResponseEntity.ok(betService.addBet(idBet, idUser, numbers, gameType, force));
+        boolean print = body.containsKey("print") && Boolean.parseBoolean(body.get("print").toString());
+        return ResponseEntity.ok(betService.addBet(idBet, idUser, numbers, gameType, force, print));
     }
 
     @PostMapping("/check-bets")
@@ -67,11 +68,11 @@ public class BetController {
     }
 
     @GetMapping("/get-bets-pdf")
-    public ResponseEntity<byte[]> getAllPendingBetsPdf() {
-        byte[] pdf = betService.generateAllPendingBetsPdf(extractUserId());
+    public ResponseEntity<byte[]> getSelectedBetsPdf(@RequestParam("ids") List<Long> ids) {
+        byte[] pdf = betService.generateSelectedBetsPdf(ids, extractUserId());
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=jogos-pendentes.pdf")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=cartoes.pdf")
                 .body(pdf);
     }
 

@@ -13,6 +13,7 @@ export interface CartItem {
   price: number;
   createdAt: string;
   force?: boolean;           // usuario foi avisado das dezenas repetidas e quis marcar mesmo assim
+  print?: boolean;           // so pra type 'bet': imprimir o cartao (R$ 0,50 sem plano)
 }
 
 const CART_KEY = 'cart';
@@ -96,6 +97,18 @@ export class CartService {
 
   isBolaoInCart(bolaoId: number | string): boolean {
     return this.items.some(item => item.type === 'bolao' && item.bolaoId === bolaoId);
+  }
+
+  get printCount(): number {
+    return this.items.filter(item => item.type === 'bet' && item.print).length;
+  }
+
+  setPrint(id: string, print: boolean) {
+    this.persist(this.items.map(item => item.id === id && item.type === 'bet' ? { ...item, print } : item));
+  }
+
+  setPrintAll(print: boolean) {
+    this.persist(this.items.map(item => item.type === 'bet' ? { ...item, print } : item));
   }
 
   remove(id: string) {

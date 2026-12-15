@@ -44,7 +44,11 @@ export class PagamentoPage implements OnInit {
   }
 
   get orderTotals() {
-    return calculateOrder(this.cart.getTotal(), this.user);
+    return calculateOrder(this.cart.getTotal(), this.user, this.cart.printCount);
+  }
+
+  get printFeeLabel(): string {
+    return formatBRL(this.orderTotals.printFee);
   }
 
   get subtotalLabel(): string {
@@ -129,6 +133,7 @@ export class PagamentoPage implements OnInit {
       bet: item.numbers,
       game_type: item.gameType,
       force,
+      print: !!item.print,
     };
     return new Promise((resolve) => {
       this.betSvc.addBet(params as any).subscribe(

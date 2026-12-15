@@ -57,32 +57,35 @@
             <button class="mc-btn-primary" (click)="goToGame()">Fazer um jogo</button>
           </div>
 
-          <button class="mc-print-all" *ngIf="!loadingBets && hasPendingBets && canPrintPdf" (click)="downloadAllPendingPdf()">
-            <ion-icon name="print-outline"></ion-icon>
-            Imprimir tudo (jogos não marcados)
-          </button>
-
-          <div class="mc-card mc-plan-lock" *ngIf="!loadingBets && bets.length > 0 && !canPrintPdf">
+          <div class="mc-card mc-plan-lock" *ngIf="!loadingBets && bets.length > 0 && !hasPlan">
             <div class="mc-plan-lock-head">
               <ion-icon name="lock-closed-outline"></ion-icon>
               <div>
                 <strong>Você ainda não faz parte do plano Silver.</strong>
-                <span>A impressão dos cartões em PDF é exclusiva para assinantes.</span>
+                <span>Com um plano, a impressão dos cartões em PDF é ilimitada.</span>
               </div>
             </div>
 
             <button class="mc-btn-primary" (click)="goToPlans()">Venha conhecer nossos planos</button>
 
             <div class="mc-plan-lock-avulso">
-              <span>Ou pague por fora: <b>{{ cardPriceLabel }}</b> por cartão.</span>
-              <button class="mc-print-all" *ngIf="hasPendingBets" (click)="downloadAllPendingPdf()">
-                <ion-icon name="print-outline"></ion-icon>
-                Imprimir tudo ({{ pendingBetsCount }} {{ pendingBetsCount === 1 ? 'cartão' : 'cartões' }}) — {{ pendingBetsPriceLabel }}
-              </button>
+              <span>Ou pague por fora: <b>{{ cardPriceLabel }}</b> por cartão — marque os cartões abaixo.</span>
             </div>
           </div>
 
-          <div class="mc-card mc-bet" *ngFor="let bet of bets" [style.--accent]="getGameColor(bet.gameType)">
+          <div class="mc-select-bar" *ngIf="!loadingBets && bets.length > 0">
+            <button class="mc-select-all" (click)="toggleSelectAll()">
+              <span class="mc-check" [class.on]="allSelected"><ion-icon name="checkmark"></ion-icon></span>
+              Marcar todos
+            </button>
+            <button class="mc-print-all" [disabled]="selectedIds.size === 0" (click)="printSelected()">
+              <ion-icon name="print-outline"></ion-icon>
+              Imprimir selecionados ({{ selectedIds.size }})
+              <ng-container *ngIf="!hasPlan && selectedUnpaidCount > 0"> — {{ selectedUnpaidLabel }}</ng-container>
+            </button>
+          </div>
+
+          <div class="mc-card mc-bet" *ngFor="let bet of bets" [style.--accent]="getGameColor(bet.gameType)" [class.selected]="isSelected(bet)">
             <div class="mc-bet-head">
               <span class="mc-bet-game" [style.color]="getGameColor(bet.gameType)">{{ getGameName(bet.gameType) }}</span>
               <span class="mc-bet-status" [class.confirmed]="bet.marked">
@@ -90,6 +93,9 @@
                 {{ bet.marked ? 'Confirmada' : 'Aguardando confirmação' }}
               </span>
               <span class="mc-bet-price">{{ getBetPriceLabel(bet) }}</span>
+              <button class="mc-select-one" title="Selecionar para imprimir" (click)="toggleSelect(bet)">
+                <span class="mc-check" [class.on]="isSelected(bet)"><ion-icon name="checkmark"></ion-icon></span>
+              </button>
             </div>
 
             <div class="mc-bet-tag" *ngIf="bet.bolaoId">
@@ -105,10 +111,17 @@
                 <ion-icon name="trash-outline"></ion-icon> Remover
               </button>
 
-              <button class="mc-bet-print" (click)="downloadBetPdf(bet)">
-                <ion-icon [name]="canPrintPdf ? 'print-outline' : 'lock-closed-outline'"></ion-icon>
-                {{ canPrintPdf ? 'Imprimir cartão (PDF)' : 'Imprimir cartão — ' + cardPriceLabel }}
+              <button class="mc-bet-print" *ngIf="bet.printable" (click)="downloadBetPdf(bet)">
+                <ion-icon name="print-outline"></ion-icon> Imprimir cartão (PDF)
               </button>
+
+              <span class="mc-bet-print-note" *ngIf="!bet.printable && bet.printRequested">
+                <ion-icon name="time-outline"></ion-icon> Impressão paga — libera quando o cambista confirmar
+              </span>
+
+              <span class="mc-bet-print-note" *ngIf="!bet.printable && !bet.printRequested">
+                <ion-icon name="lock-closed-outline"></ion-icon> Impressão: {{ cardPriceLabel }}
+              </span>
 
               <span class="mc-bet-result" *ngIf="bet.resultStatus === 'PENDING'">
                 <ion-icon name="calendar-outline"></ion-icon> Resultado sai em {{ bet.nextDrawDate }}

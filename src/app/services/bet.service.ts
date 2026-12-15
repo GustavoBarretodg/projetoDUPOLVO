@@ -53,7 +53,10 @@ export class BetService {
         });
     }
 
-    public getAllPendingBetsPdf() {
-        return this.httpClient.get(`${API_URL}/get-bets-pdf`, { responseType: 'blob' });
+    public getSelectedBetsPdf(ids: number[]) {
+        return this.httpClient.get(`${API_URL}/get-bets-pdf`, {
+            params: { ids: ids.join(',') },
+            responseType: 'blob',
+        });
     }
 }

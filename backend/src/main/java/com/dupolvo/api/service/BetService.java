@@ -35,10 +35,10 @@ public class BetService {
     }
 
     public Map<String, Object> addBet(Long idBet, Long idUser, List<Integer> numbers, String gameType) {
-        return addBet(idBet, idUser, numbers, gameType, false);
+        return addBet(idBet, idUser, numbers, gameType, false, false);
     }
 
-    public Map<String, Object> addBet(Long idBet, Long idUser, List<Integer> numbers, String gameType, boolean force) {
+    public Map<String, Object> addBet(Long idBet, Long idUser, List<Integer> numbers, String gameType, boolean force, boolean print) {
         Map<String, Object> response = new HashMap<>();
         GameConfig config = GameConfig.fromString(gameType);
 
@@ -76,6 +76,7 @@ public class BetService {
         bet.setIdUser(idUser);
         bet.setBet(sorted);
         bet.setGameType(config.name());
+        bet.setPrintRequested(print);
         betRepository.save(bet);
 
         response.put("message", "bet_created");
@@ -152,6 +153,7 @@ public class BetService {
     public Map<String, Object> getBet(Long idUser) {
         Map<String, Object> response = new HashMap<>();
         List<Bet> bets = betRepository.findByIdUser(idUser);
+        User owner = userRepository.findById(idUser).orElse(null);
 
         List<Map<String, Object>> result = new ArrayList<>();
         for (Bet bet : bets) {
@@ -167,6 +169,8 @@ public class BetService {
             item.put("quotaPrice", bet.getQuotaPrice());
             item.put("markedAt", bet.getMarkedAt());
             item.put("createdAt", bet.getCreatedAt());
+            item.put("printRequested", Boolean.TRUE.equals(bet.getPrintRequested()));
+            item.put("printable", canPrintPdf(owner, bet));
             item.putAll(resolveResultInfo(bet));
             result.add(item);
         }
@@ -255,30 +259,37 @@ public class BetService {
         }
 
         User user = userRepository.findById(requesterId).orElse(null);
-        requirePlanForPdf(user);
+        if (!canPrintPdf(user, bet)) {
+            throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED, "print_not_paid");
+        }
         return pdfService.generateBetCardPdf(bet, user);
     }
 
-    // Usuario comum so baixa o PDF se tiver plano (premium). Cambista (ADMIN) e
-    // super admin continuam liberados.
-    private void requirePlanForPdf(User user) {
-        if (user != null && "USER".equals(user.getRole()) && !Boolean.TRUE.equals(user.getPremium())) {
-            throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED, "plan_required");
-        }
+    // Cambista/admin e cliente com plano imprimem tudo. Sem plano, so o cartao
+    // em que pagou a impressao no pedido, e depois que o cambista confirmou.
+    private boolean canPrintPdf(User user, Bet bet) {
+        if (user == null) return false;
+        if (!"USER".equals(user.getRole()) || Boolean.TRUE.equals(user.getPremium())) return true;
+        return Boolean.TRUE.equals(bet.getPrintRequested()) && Boolean.TRUE.equals(bet.getMarked());
     }
 
-    public byte[] generateAllPendingBetsPdf(Long idUser) {
-        requirePlanForPdf(userRepository.findById(idUser).orElse(null));
-        List<Bet> pending = betRepository.findByIdUser(idUser).stream()
-                .filter(b -> !Boolean.TRUE.equals(b.getMarked()))
-                .collect(Collectors.toList());
+    public byte[] generateSelectedBetsPdf(List<Long> betIds, Long idUser) {
+        User user = userRepository.findById(idUser).orElse(null);
+        List<Bet> selected = betRepository.findAllById(betIds);
 
-        if (pending.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "no_pending_bets");
+        if (selected.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "no_bets");
+        }
+        for (Bet bet : selected) {
+            if (!bet.getIdUser().equals(idUser)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "forbidden");
+            }
+            if (!canPrintPdf(user, bet)) {
+                throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED, "print_not_paid");
+            }
         }
 
-        User user = userRepository.findById(idUser).orElse(null);
-        return pdfService.generatePendingSummaryPdf(pending, Collections.singletonMap(idUser, user), false);
+        return pdfService.generatePendingSummaryPdf(selected, Collections.singletonMap(idUser, user), false);
     }
 
     private List<Integer> generateRandomNumbers(int min, int max, int count) {

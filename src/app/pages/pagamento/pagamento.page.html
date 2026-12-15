@@ -19,7 +19,7 @@
 
       <div class="pg-summary-item" *ngFor="let item of items">
         <span class="pg-summary-game" [style.color]="getGameColor(item.gameType)">{{ getGameName(item.gameType) }}</span>
-        <span class="pg-summary-nums" *ngIf="item.type === 'bet'">{{ item.numbers.length }} dezenas</span>
+        <span class="pg-summary-nums" *ngIf="item.type === 'bet'">{{ item.numbers.length }} dezenas{{ item.print ? ' · imprimir' : '' }}</span>
         <span class="pg-summary-nums" *ngIf="item.type === 'bolao'">Cota — {{ item.bolaoName }}</span>
         <span class="pg-summary-price">{{ formatPrice(item.price) }}</span>
       </div>
@@ -32,6 +32,11 @@
       <div class="pg-summary-row" *ngIf="!isPremium">
         <span>Taxa de serviço (20%)</span>
         <span>{{ feeLabel }}</span>
+      </div>
+
+      <div class="pg-summary-row" *ngIf="orderTotals.printCount > 0">
+        <span>Impressão ({{ orderTotals.printCount }} {{ orderTotals.printCount === 1 ? 'cartão' : 'cartões' }})</span>
+        <span>{{ isPremium ? 'Grátis' : printFeeLabel }}</span>
       </div>
 
       <p class="pg-premium-note" *ngIf="isPremium">

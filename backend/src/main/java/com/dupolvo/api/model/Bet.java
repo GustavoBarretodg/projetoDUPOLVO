@@ -44,6 +44,14 @@ public class Bet {
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    // Cliente pagou R$ 0,50 pra imprimir esse cartao no pedido; o PDF libera
+    // quando o cambista marca (confirmando o pagamento).
+    @Column(name = "print_requested", columnDefinition = "BOOLEAN DEFAULT false")
+    private Boolean printRequested = false;
+
+    public Boolean getPrintRequested() { return printRequested; }
+    public void setPrintRequested(Boolean printRequested) { this.printRequested = printRequested; }
+
     // Cambista que marcou; qualquer cambista da cidade pode marcar.
     @Column(name = "marked_by")
     private Long markedBy;
