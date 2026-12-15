@@ -55,12 +55,15 @@ export class ForgotPage implements OnDestroy {
 
   private requestOtp() {
     this.loading = true;
-    this.authSvc.forgotPassword({ email: this.email }).subscribe(() => {
+    this.authSvc.forgotPassword({ email: this.email }).subscribe((res) => {
       this.loading = false;
+      if (res.message === 'email_not_found') {
+        this.step = 'email';
+        this.showToast('Não encontramos cadastro com esse e-mail. Confira o endereço ou crie uma conta.');
+        return;
+      }
       this.step = 'otp';
-      // A resposta e sempre a mesma exista ou nao o email (pra nao dar pra
-      // descobrir quem tem conta), entao a mensagem fica generica tambem.
-      this.showToast('Se esse e-mail tiver cadastro, enviamos um código de 6 dígitos.');
+      this.showToast('Enviamos um código de 6 dígitos para o seu e-mail. Confira também o spam.');
       this.startCooldown();
     }, () => {
       this.loading = false;

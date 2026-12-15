@@ -30,7 +30,7 @@ public class AuthService {
     public Map<String, Object> login(String email, String password) {
         Map<String, Object> response = new HashMap<>();
 
-        Optional<User> userOpt = userRepository.findByEmail(email);
+        Optional<User> userOpt = userRepository.findFirstByEmailIgnoreCase(email);
         if (userOpt.isEmpty()) {
             response.put("message", "not_found_user");
             return response;
@@ -87,7 +87,7 @@ public class AuthService {
             return response;
         }
 
-        if (userRepository.findByEmail(email).isPresent()) {
+        if (userRepository.findFirstByEmailIgnoreCase(email).isPresent()) {
             response.put("message", "email_already_exists");
             return response;
         }
@@ -98,7 +98,7 @@ public class AuthService {
 
         User user = new User();
         user.setName(name);
-        user.setEmail(email);
+        user.setEmail(email.trim().toLowerCase());
         user.setPhone(phone);
         user.setPassword(passwordEncoder.encode(password));
         user.setRole(normalizedRole);

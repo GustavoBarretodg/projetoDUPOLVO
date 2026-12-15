@@ -13,9 +13,9 @@ import java.util.Map;
 import java.util.Optional;
 
 // Fluxo de "esqueci minha senha": email -> codigo (OTP) de 6 digitos por
-// email -> resetToken de uso unico -> nova senha. Nunca revela se um email
-// existe ou nao (sempre responde "otp_sent"), pra nao dar pra descobrir quem
-// tem conta so tentando emails.
+// email -> resetToken de uso unico -> nova senha. Avisa quando o email nao tem
+// cadastro (escolha de usabilidade: sem isso o cliente achava que o codigo
+// tinha sido enviado).
 @Service
 public class PasswordResetService {
 
@@ -39,13 +39,15 @@ public class PasswordResetService {
 
     public Map<String, Object> forgotPassword(String email) {
         Map<String, Object> response = new HashMap<>();
-        // Resposta sempre igual, exista ou nao o email - so por dentro decide
-        // se manda o codigo.
-        response.put("message", "otp_sent");
 
-        if (email == null || email.isBlank()) return response;
-        Optional<User> userOpt = userRepository.findByEmail(email.trim());
-        if (userOpt.isEmpty()) return response;
+        Optional<User> userOpt = (email == null || email.isBlank())
+                ? Optional.empty()
+                : userRepository.findFirstByEmailIgnoreCase(email.trim());
+        if (userOpt.isEmpty()) {
+            response.put("message", "email_not_found");
+            return response;
+        }
+        response.put("message", "otp_sent");
 
         User user = userOpt.get();
         LocalDateTime now = LocalDateTime.now();
@@ -73,7 +75,7 @@ public class PasswordResetService {
     public Map<String, Object> verifyOtp(String email, String otp) {
         Map<String, Object> response = new HashMap<>();
 
-        Optional<User> userOpt = email == null ? Optional.empty() : userRepository.findByEmail(email.trim());
+        Optional<User> userOpt = email == null ? Optional.empty() : userRepository.findFirstByEmailIgnoreCase(email.trim());
         if (userOpt.isEmpty() || otp == null || otp.isBlank()) {
             response.put("message", "invalid_otp");
             return response;
@@ -123,7 +125,7 @@ public class PasswordResetService {
             return response;
         }
 
-        Optional<User> userOpt = email == null ? Optional.empty() : userRepository.findByEmail(email.trim());
+        Optional<User> userOpt = email == null ? Optional.empty() : userRepository.findFirstByEmailIgnoreCase(email.trim());
         if (userOpt.isEmpty()) {
             response.put("message", "invalid_reset_token");
             return response;

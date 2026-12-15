@@ -26,7 +26,7 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        var existing = userRepository.findByEmail(superAdminEmail);
+        var existing = userRepository.findFirstByEmailIgnoreCase(superAdminEmail);
 
         if (existing.isEmpty()) {
             User superAdmin = new User();
