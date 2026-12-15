@@ -44,11 +44,16 @@ export class CarrinhoPage implements OnInit {
   }
 
   get allPrintSelected(): boolean {
-    return this.printableItems.length > 0 && this.printableItems.every(item => item.print);
+    return this.printableItems.length > 0 && this.printableItems.every(item => item.print || item.printOnly);
   }
 
   togglePrint(item: CartItem) {
+    if (item.printOnly) return;
     this.cart.setPrint(item.id, !item.print);
+  }
+
+  setPrintOnly(item: CartItem, printOnly: boolean) {
+    this.cart.setPrintOnly(item.id, printOnly);
   }
 
   togglePrintAll() {

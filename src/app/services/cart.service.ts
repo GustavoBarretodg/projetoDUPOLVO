@@ -14,6 +14,7 @@ export interface CartItem {
   createdAt: string;
   force?: boolean;           // usuario foi avisado das dezenas repetidas e quis marcar mesmo assim
   print?: boolean;           // so pra type 'bet': imprimir o cartao (R$ 0,50 sem plano)
+  printOnly?: boolean;       // so pra type 'bet': nao compra o jogo, so paga a impressao
 }
 
 const CART_KEY = 'cart';
@@ -44,8 +45,9 @@ export class CartService {
     return this.itemsSubject.value;
   }
 
+  /** Valor dos jogos comprados (cartao "so imprimir" nao entra). */
   getTotal(): number {
-    return this.items.reduce((sum, item) => sum + item.price, 0);
+    return this.items.reduce((sum, item) => sum + (item.printOnly ? 0 : item.price), 0);
   }
 
   /** True se ja existe no carrinho um jogo identico (mesmo tipo + mesmas dezenas). */
@@ -100,7 +102,11 @@ export class CartService {
   }
 
   get printCount(): number {
-    return this.items.filter(item => item.type === 'bet' && item.print).length;
+    return this.items.filter(item => item.type === 'bet' && (item.print || item.printOnly)).length;
+  }
+
+  setPrintOnly(id: string, printOnly: boolean) {
+    this.persist(this.items.map(item => item.id === id && item.type === 'bet' ? { ...item, printOnly } : item));
   }
 
   setPrint(id: string, print: boolean) {

@@ -226,6 +226,7 @@ public class SuperAdminService {
     private List<Bet> directBetsInMonth(YearMonth ym) {
         return betRepository.findAll().stream()
                 .filter(b -> b.getBolaoId() == null && b.getCreatedAt() != null)
+                .filter(b -> !Boolean.TRUE.equals(b.getPrintOnly()))
                 .filter(b -> YearMonth.from(b.getCreatedAt()).equals(ym))
                 .toList();
     }

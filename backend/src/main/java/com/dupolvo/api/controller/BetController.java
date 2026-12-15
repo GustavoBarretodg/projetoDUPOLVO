@@ -28,7 +28,8 @@ public class BetController {
         String gameType = body.containsKey("game_type") ? body.get("game_type").toString() : "LOTOFACIL";
         boolean force = body.containsKey("force") && Boolean.parseBoolean(body.get("force").toString());
         boolean print = body.containsKey("print") && Boolean.parseBoolean(body.get("print").toString());
-        return ResponseEntity.ok(betService.addBet(idBet, idUser, numbers, gameType, force, print));
+        boolean printOnly = body.containsKey("print_only") && Boolean.parseBoolean(body.get("print_only").toString());
+        return ResponseEntity.ok(betService.addBet(idBet, idUser, numbers, gameType, force, print, printOnly));
     }
 
     @PostMapping("/check-bets")

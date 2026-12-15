@@ -6,7 +6,7 @@ import { StorageService } from '../../services/storage.service';
 import { BetService } from '../../services/bet.service';
 import { BolaoService } from '../../services/bolao.service';
 import { GAME_CONFIGS, formatBRL } from 'src/app/shared/game-config';
-import { calculateOrder } from 'src/app/shared/pricing';
+import { calculateOrder, PDF_CARD_PRICE } from 'src/app/shared/pricing';
 
 @Component({
   selector: 'app-pagamento',
@@ -49,6 +49,10 @@ export class PagamentoPage implements OnInit {
 
   get printFeeLabel(): string {
     return formatBRL(this.orderTotals.printFee);
+  }
+
+  get cardPriceLabel(): string {
+    return this.isPremium ? 'Grátis' : formatBRL(PDF_CARD_PRICE);
   }
 
   get subtotalLabel(): string {
@@ -134,6 +138,7 @@ export class PagamentoPage implements OnInit {
       game_type: item.gameType,
       force,
       print: !!item.print,
+      print_only: !!item.printOnly,
     };
     return new Promise((resolve) => {
       this.betSvc.addBet(params as any).subscribe(

@@ -98,6 +98,10 @@
               </button>
             </div>
 
+            <div class="mc-bet-tag" *ngIf="bet.printOnly">
+              <ion-icon name="print-outline"></ion-icon> Só impressão — jogo feito por você na lotérica
+            </div>
+
             <div class="mc-bet-tag" *ngIf="bet.bolaoId">
               <ion-icon name="people-outline"></ion-icon> Cota do bolão {{ bet.bolaoName }}
             </div>

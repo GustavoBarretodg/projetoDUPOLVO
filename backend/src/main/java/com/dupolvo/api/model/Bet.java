@@ -52,6 +52,14 @@ public class Bet {
     public Boolean getPrintRequested() { return printRequested; }
     public void setPrintRequested(Boolean printRequested) { this.printRequested = printRequested; }
 
+    // Cliente so pagou a impressao e vai jogar na loterica por conta propria:
+    // nao e aposta do DuPolvo (fica fora da checagem de dezenas e das estatisticas).
+    @Column(name = "print_only", columnDefinition = "BOOLEAN DEFAULT false")
+    private Boolean printOnly = false;
+
+    public Boolean getPrintOnly() { return printOnly; }
+    public void setPrintOnly(Boolean printOnly) { this.printOnly = printOnly; }
+
     // Cambista que marcou; qualquer cambista da cidade pode marcar.
     @Column(name = "marked_by")
     private Long markedBy;

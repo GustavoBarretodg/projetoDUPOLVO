@@ -106,6 +106,7 @@ export class ContaPage implements OnInit {
   }
 
   getBetPriceLabel(bet: any): string {
+    if (bet.printOnly) return 'Só impressão';
     if (bet.bolaoId) return formatBRL(bet.quotaPrice || 0);
     return formatBRL(getBetPrice(bet.gameType, bet.bet?.length || 0));
   }

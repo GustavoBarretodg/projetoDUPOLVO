@@ -19,9 +19,9 @@
 
       <div class="pg-summary-item" *ngFor="let item of items">
         <span class="pg-summary-game" [style.color]="getGameColor(item.gameType)">{{ getGameName(item.gameType) }}</span>
-        <span class="pg-summary-nums" *ngIf="item.type === 'bet'">{{ item.numbers.length }} dezenas{{ item.print ? ' · imprimir' : '' }}</span>
+        <span class="pg-summary-nums" *ngIf="item.type === 'bet'">{{ item.numbers.length }} dezenas{{ item.printOnly ? ' · só impressão' : (item.print ? ' · imprimir' : '') }}</span>
         <span class="pg-summary-nums" *ngIf="item.type === 'bolao'">Cota — {{ item.bolaoName }}</span>
-        <span class="pg-summary-price">{{ formatPrice(item.price) }}</span>
+        <span class="pg-summary-price">{{ item.printOnly ? cardPriceLabel : formatPrice(item.price) }}</span>
       </div>
 
       <div class="pg-summary-row">

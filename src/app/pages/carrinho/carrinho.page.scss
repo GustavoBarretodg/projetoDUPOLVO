@@ -164,6 +164,50 @@ ion-content {
   display: none;
 }
 
+.ct-print-toggle:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.ct-mode {
+  display: inline-flex;
+  margin-top: 10px;
+  border-radius: $dp-radius-pill;
+  overflow: hidden;
+  @include dp-border(1.5px);
+
+  button {
+    background: #FFFFFF;
+    border: none;
+    padding: 6px 12px;
+    font-family: $dp-font-semibold;
+    font-size: 12px;
+    color: var(--dp-blue-900, #1A3D5C);
+    cursor: pointer;
+
+    & + button {
+      border-left: 1.5px solid $dp-border-color;
+    }
+
+    &.active {
+      background: var(--dp-orange, #F7941D);
+      color: #FFFFFF;
+    }
+  }
+}
+
+.ct-mode-note {
+  display: block;
+  margin-top: 4px;
+  font-family: $dp-font-regular;
+  font-size: 11px;
+  color: var(--dp-blue-gray, #6B8299);
+}
+
+.ct-price-print {
+  color: var(--dp-orange-dark, #D97A0A) !important;
+}
+
 .ct-check {
   width: 24px;
   height: 24px;

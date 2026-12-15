@@ -13,7 +13,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class BetService {
@@ -35,10 +34,11 @@ public class BetService {
     }
 
     public Map<String, Object> addBet(Long idBet, Long idUser, List<Integer> numbers, String gameType) {
-        return addBet(idBet, idUser, numbers, gameType, false, false);
+        return addBet(idBet, idUser, numbers, gameType, false, false, false);
     }
 
-    public Map<String, Object> addBet(Long idBet, Long idUser, List<Integer> numbers, String gameType, boolean force, boolean print) {
+    public Map<String, Object> addBet(Long idBet, Long idUser, List<Integer> numbers, String gameType,
+                                      boolean force, boolean print, boolean printOnly) {
         Map<String, Object> response = new HashMap<>();
         GameConfig config = GameConfig.fromString(gameType);
 
@@ -63,7 +63,7 @@ public class BetService {
         // jogo com as mesmas dezenas, nao so o usuario que esta apostando agora.
         // Se "force" vier true, o usuario ja foi avisado pelo front e decidiu marcar
         // mesmo assim, entao nao bloqueia aqui.
-        if (!force) {
+        if (!force && !printOnly) {
             List<List<Integer>> existingCombos = existingCombosFor(config.name());
             if (isDuplicateCombo(sorted, existingCombos)) {
                 response.put("message", "bet_exists");
@@ -76,7 +76,8 @@ public class BetService {
         bet.setIdUser(idUser);
         bet.setBet(sorted);
         bet.setGameType(config.name());
-        bet.setPrintRequested(print);
+        bet.setPrintRequested(print || printOnly);
+        bet.setPrintOnly(printOnly);
         betRepository.save(bet);
 
         response.put("message", "bet_created");
@@ -137,6 +138,7 @@ public class BetService {
         List<List<Integer>> combos = new ArrayList<>();
         for (Bet existing : betRepository.findByGameType(gameType)) {
             if (existing.getBolaoId() != null || existing.getBet() == null || existing.getBet().isEmpty()) continue;
+            if (Boolean.TRUE.equals(existing.getPrintOnly())) continue;
             List<Integer> sorted = new ArrayList<>(existing.getBet());
             Collections.sort(sorted);
             combos.add(sorted);
@@ -170,6 +172,7 @@ public class BetService {
             item.put("markedAt", bet.getMarkedAt());
             item.put("createdAt", bet.getCreatedAt());
             item.put("printRequested", Boolean.TRUE.equals(bet.getPrintRequested()));
+            item.put("printOnly", Boolean.TRUE.equals(bet.getPrintOnly()));
             item.put("printable", canPrintPdf(owner, bet));
             item.putAll(resolveResultInfo(bet));
             result.add(item);

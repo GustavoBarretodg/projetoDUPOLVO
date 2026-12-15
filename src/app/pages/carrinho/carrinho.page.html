@@ -61,6 +61,11 @@
               <div class="ct-balls">
                 <span class="ct-ball" *ngFor="let n of item.numbers" [style.background]="getGameColor(item.gameType)">{{ n < 10 ? '0' + n : n }}</span>
               </div>
+              <div class="ct-mode">
+                <button [class.active]="!item.printOnly" (click)="setPrintOnly(item, false)">Comprar jogo</button>
+                <button [class.active]="item.printOnly" (click)="setPrintOnly(item, true)">Só imprimir</button>
+              </div>
+              <span class="ct-mode-note" *ngIf="item.printOnly">Você paga só a impressão e joga na lotérica.</span>
             </div>
 
             <div class="ct-cell ct-cell-bolao" *ngIf="item.type === 'bolao'">
@@ -72,13 +77,15 @@
 
             <div class="ct-cell ct-cell-price">
               <span class="ct-cell-label">Valor</span>
-              <span class="ct-price">{{ formatPrice(item.price) }}</span>
+              <span class="ct-price" *ngIf="!item.printOnly">{{ formatPrice(item.price) }}</span>
+              <span class="ct-price ct-price-print" *ngIf="item.printOnly">{{ isPremium ? 'Grátis' : cardPriceLabel }}</span>
             </div>
 
             <div class="ct-cell ct-cell-actions">
-              <button class="ct-print-toggle" *ngIf="item.type === 'bet'" title="Imprimir este cartão" (click)="togglePrint(item)">
+              <button class="ct-print-toggle" *ngIf="item.type === 'bet'" title="Imprimir este cartão"
+                      [disabled]="item.printOnly" (click)="togglePrint(item)">
                 <span class="ct-print-toggle-label">Imprimir</span>
-                <span class="ct-check" [class.on]="item.print">
+                <span class="ct-check" [class.on]="item.print || item.printOnly">
                   <ion-icon name="checkmark"></ion-icon>
                 </span>
               </button>

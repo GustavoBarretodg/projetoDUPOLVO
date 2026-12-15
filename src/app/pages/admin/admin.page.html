@@ -121,7 +121,12 @@
           <app-lottery-ball *ngFor="let n of bet.bet" [value]="n"></app-lottery-ball>
         </div>
 
-        <div class="print-requested" *ngIf="bet.print_requested">
+        <div class="print-requested" *ngIf="bet.print_only">
+          <ion-icon name="print-outline"></ion-icon>
+          Só impressão — cobrar R$ 0,50 (não registrar o jogo na lotérica)
+        </div>
+
+        <div class="print-requested" *ngIf="bet.print_requested && !bet.print_only">
           <ion-icon name="print-outline"></ion-icon>
           Cliente pediu impressão — cobrar + R$ 0,50
         </div>
